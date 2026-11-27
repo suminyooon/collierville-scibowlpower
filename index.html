@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Collierville Power Rankings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a navy scoreboard masthead over a light work surface; one centered column (max 1120px)
+   of tables and charts. Players appear as periodic-table tiles: team rank as the atomic number. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --surface-2: #f7f8fa; --ink: #11161d; --ink-2: #555f6f; --ink-3: #848d9c;
+  --line: #e1e5eb; --track: #eceff3; --grid: #e7e7e7; --axis: #c2c2c2;
+  --mast: #12223d; --mast-2: #1c3257; --mast-ink: #f3f5f9; --mast-ink-2: #aab6cc;
+  --accent: #e2a02e; --accent-ink: #1b1305;
+  --s1: #257de0; --s2: #f47230; --s1-wash: rgba(37, 125, 224, 0.10);
+  --up: #0b7a1e; --down: #c23a2f; --note-bg: #fff6e0; --note-ink: #6e4c00;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1016; --surface: #151a22; --surface-2: #1a2029; --ink: #e7eaf0; --ink-2: #a3acbb; --ink-3: #717b8c;
+    --line: #283040; --track: #232a35; --grid: #2b313b; --axis: #474f5b;
+    --mast: #0e1a30; --mast-2: #1a2c4c; --mast-ink: #eef2f8; --mast-ink-2: #93a2bd;
+    --accent: #f0b44a; --accent-ink: #1b1305;
+    --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.15);
+    --up: #53c556; --down: #eb6263; --note-bg: #33290f; --note-ink: #f1d48e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1016; --surface: #151a22; --surface-2: #1a2029; --ink: #e7eaf0; --ink-2: #a3acbb; --ink-3: #717b8c;
+  --line: #283040; --track: #232a35; --grid: #2b313b; --axis: #474f5b;
+  --mast: #0e1a30; --mast-2: #1a2c4c; --mast-ink: #eef2f8; --mast-ink-2: #93a2bd;
+  --accent: #f0b44a; --accent-ink: #1b1305;
+  --s1: #338ced; --s2: #e76624; --s1-wash: rgba(51, 140, 237, 0.15);
+  --up: #53c556; --down: #eb6263; --note-bg: #33290f; --note-ink: #f1d48e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--font-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--mast); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* masthead */
+.mast { background: var(--mast); color: var(--mast-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.mast .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-block: 18px 0; }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; text-decoration: none; }
+.mark { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--accent); border-radius: 6px; font: 700 24px/1 var(--font-display); color: var(--accent); position: relative; flex: none; }
+.brand h1 { font: 700 30px/1 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+.brand p { margin: 4px 0 0; color: var(--mast-ink-2); font-size: 12.5px; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; width: 100%; scrollbar-width: none; }
+nav.tabs a { flex: none; padding: 10px 14px 12px; text-decoration: none; color: var(--mast-ink-2); font-weight: 600; font-size: 13.5px; border-bottom: 3px solid transparent; }
+nav.tabs a:hover { color: var(--mast-ink); }
+nav.tabs a[aria-current="page"] { color: var(--mast-ink); border-bottom-color: var(--accent); }
+
+main { padding-block: 24px 48px; display: grid; gap: 20px; }
+.view { display: grid; gap: 20px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.panel h2 { font: 700 22px/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+.panel h3 { font: 600 13px/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.lede { color: var(--ink-2); margin: 4px 0 0; max-width: 68ch; }
+.muted { color: var(--ink-2); }
+.small { font-size: 12.5px; }
+.empty { color: var(--ink-2); margin: 8px 0; }
+
+/* podium tiles */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { display: grid; grid-template-rows: auto 1fr auto auto; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 12px; min-height: 150px; position: relative; overflow: hidden; }
+.tile::after { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--accent); }
+.tile:hover { border-color: var(--ink-3); }
+.tile-top { display: flex; justify-content: space-between; color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.tile-sym { font: 700 54px/1 var(--font-display); align-self: center; padding-block: 6px; }
+.tile-name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.tile-mass { font-size: 12.5px; color: var(--ink-2); }
+.tile-mass b { color: var(--ink); font-weight: 700; font-size: 15px; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; background: var(--track); border-radius: 8px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 11px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.toggles { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
+.toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.toggles input { accent-color: var(--s1); }
+
+/* tables */
+.tablewrap { overflow-x: auto; margin-inline: -4px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); vertical-align: bottom; }
+th.l, td.l { text-align: left; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr.dim td { color: var(--ink-2); }
+td.rank { color: var(--ink-3); font-weight: 600; width: 28px; }
+.pl { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 600; }
+.pl:hover .pn { text-decoration: underline; }
+.sym { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface-2); font: 700 15px/1 var(--font-display); color: var(--ink); flex: none; }
+.chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--track); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
+.chip.note { background: var(--note-bg); color: var(--note-ink); }
+.pw { display: flex; align-items: center; gap: 10px; justify-content: flex-end; min-width: 150px; }
+.pw b { font-size: 15px; min-width: 3.2em; text-align: right; }
+.bar { height: 8px; flex: 1; max-width: 120px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; }
+.up { color: var(--up); font-weight: 600; }
+.down { color: var(--down); font-weight: 600; }
+.subhead td { background: var(--surface-2); color: var(--ink-2); font-weight: 600; text-align: left; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* player page */
+.back { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 13px; }
+.back:hover { color: var(--ink); }
+.hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px 24px; align-items: center; }
+.hero .tile { width: 132px; min-height: 150px; }
+.hero h2 { font: 700 40px/1 var(--font-display); text-transform: none; letter-spacing: 0; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 6px 4px; margin-top: 8px; align-items: center; }
+.hero .meta .chip { margin-left: 0; }
+.big { text-align: right; }
+.big .val { font: 700 64px/0.9 var(--font-display); }
+.big .lbl { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 16px; }
+.facts > div { background: var(--surface); padding: 10px 12px; }
+.facts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.facts .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); font-weight: 600; }
+.facts .v { font-size: 18px; font-weight: 600; margin-top: 2px; }
+.facts .v small { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font: 500 11px var(--font-body); }
+.chart .val { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.chart .lbl { fill: var(--ink); font-weight: 500; font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin: 2px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.notes { margin: 10px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; }
+.notes li { margin: 2px 0; }
+
+/* compare + builder */
+.pickers { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.pickers label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em; }
+select { font: 500 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 190px; }
+.vs { font: 700 20px/1 var(--font-display); color: var(--ink-3); padding-bottom: 8px; }
+.pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.pool label { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; min-width: 0; }
+.pool label.off { opacity: 0.55; }
+.pool .nm { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.pool .nm small { display: block; font-weight: 500; font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.pool .pv { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pin { border: 1px solid var(--line); background: transparent; border-radius: 6px; font-size: 11px; font-weight: 700; padding: 2px 6px; color: var(--ink-3); cursor: pointer; }
+.pin[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.team { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--surface); min-width: 0; }
+.team-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.team-h h3 { font: 700 24px/1 var(--font-display); color: var(--ink); letter-spacing: 0.02em; }
+.team-h .ep { text-align: right; }
+.team-h .ep b { font: 700 28px/1 var(--font-display); }
+.roster { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.roster li { display: flex; align-items: center; gap: 9px; }
+.roster .role { margin-left: auto; color: var(--ink-2); font-size: 12.5px; }
+.cov { display: grid; gap: 6px; }
+.cov div { display: grid; grid-template-columns: 96px minmax(0, 1fr) 42px; gap: 8px; align-items: center; font-size: 12.5px; }
+.cov .bar { max-width: none; }
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+
+/* how it works */
+.prose { max-width: 72ch; }
+.prose h3 { margin: 18px 0 6px; }
+.prose p, .prose li { color: var(--ink); }
+.prose code { font-size: 12.5px; background: var(--track); padding: 1px 5px; border-radius: 4px; }
+.formula { font: 600 15px/1.4 var(--font-body); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+
+footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
+
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; max-width: 260px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
+.tip b { font-weight: 700; }
+.loading { padding: 40px 0; color: var(--ink-2); text-align: center; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: auto minmax(0, 1fr); }
+  .big { grid-column: 1 / -1; text-align: left; display: flex; align-items: baseline; gap: 12px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .hide-sm { display: none; }
+  .brand h1 { font-size: 24px; }
+}
+@media (max-width: 520px) {
+  .podium { grid-template-columns: minmax(0, 1fr); }
+  .podium .tile { min-height: 0; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 12px; }
+  .podium .tile-top { grid-column: 1 / -1; }
+  .podium .tile-sym { font-size: 38px; padding: 0; }
+  .hide-xs { display: none; }
+  .hero .tile { width: 96px; min-height: 120px; }
+  .hero .tile-sym { font-size: 40px; }
+  .hero h2 { font-size: 32px; }
+  .big .val { font-size: 52px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar i { transition: width 0.3s ease; }
+}
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="#board">
+      <span class="mark" aria-hidden="true">Cv</span>
+      <div><h1>Collierville Power Rankings</h1><p id="updated">Science Bowl · loading data…</p></div>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#board" data-view="board">Leaderboard</a>
+      <a href="#compare" data-view="compare">Compare</a>
+      <a href="#builder" data-view="builder">Team builder</a>
+      <a href="#how" data-view="how">How Power works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="loading" class="loading">Loading the latest ratings…</div>
+
+  <section class="view" id="view-board" hidden>
+    <div class="podium" id="podium"></div>
+    <div class="panel">
+      <div class="head">
+        <div>
+          <h2 id="board-title">Leaderboard</h2>
+          <p class="lede" id="board-lede">Power reads like points per game against typical premier-tournament opponents. Tap a player for their full breakdown.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" id="subj-seg" role="group" aria-label="Subject"></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="t-alum"> Alumni</label>
+          <label><input type="checkbox" id="t-inactive"> Inactive</label>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="board-table"></table></div>
+      <ul class="notes" id="board-notes"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-player" hidden>
+    <a class="back" href="#board">← Leaderboard</a>
+    <div class="panel" id="p-hero"></div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h3>Power by subject</h3></div><div class="legend" id="p-sub-legend"></div><div class="chart" id="p-subjects"></div><p class="small muted" id="p-sub-note"></p></div>
+      <div class="panel"><div class="head"><h3>Power over time</h3></div><div class="legend" id="p-time-legend"></div><div class="chart" id="p-time"></div><p class="small muted" id="p-time-note"></p></div>
+    </div>
+    <div class="panel"><div class="head"><h3>Tournaments</h3></div><div class="tablewrap"><table id="p-events"></table></div><ul class="notes" id="p-event-notes"></ul></div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h3>Past seasons · team spreadsheet</h3></div><div class="tablewrap"><table id="p-seasons"></table></div></div>
+      <div class="panel"><div class="head"><h3>Scrims · isobowl practice</h3></div><div id="p-scrims"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-compare" hidden>
+    <div class="panel">
+      <div class="head"><div><h2>Compare</h2><p class="lede">Two players side by side, subject by subject.</p></div></div>
+      <div class="pickers">
+        <label for="cmp-a">Player 1<select id="cmp-a"></select></label>
+        <span class="vs">vs</span>
+        <label for="cmp-b">Player 2<select id="cmp-b"></select></label>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><div class="head"><h3>Power by subject</h3></div><div class="legend" id="cmp-legend"></div><div class="chart" id="cmp-subjects"></div></div>
+      <div class="panel"><div class="head"><h3>Power over time</h3></div><div class="legend" id="cmp-time-legend"></div><div class="chart" id="cmp-time"></div></div>
+    </div>
+    <div class="panel"><div class="head"><h3>Numbers</h3></div><div class="tablewrap"><table id="cmp-table"></table></div></div>
+  </section>
+
+  <section class="view" id="view-builder" hidden>
+    <div class="panel">
+      <div class="head">
+        <div><h2>Team builder</h2><p class="lede">Pick who's available and the builder finds the four-player lineups with the most expected tossup points against a typical premier team, using everyone's subject strengths. Lock a player to keep them on Team A.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="b-all" type="button">Select all</button><button class="btn ghost" id="b-none" type="button">Clear</button></div>
+      </div>
+      <div class="pool" id="b-pool"></div>
+    </div>
+    <div class="teams" id="b-teams"></div>
+    <p class="small muted" id="b-note"></p>
+  </section>
+
+  <section class="view" id="view-how" hidden>
+    <div class="panel prose" id="how"></div>
+  </section>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const SUBJ = [
+    { k: 'bio', n: 'Biology' }, { k: 'chem', n: 'Chemistry' }, { k: 'phys', n: 'Physics' },
+    { k: 'math', n: 'Math' }, { k: 'ess', n: 'Earth & Space' }, { k: 'energy', n: 'Energy' }
+  ];
+  const DAY = 86400000;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const f1 = (x) => (x == null || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toFixed(1));
+  const f0 = (x) => (x == null || !isFinite(x) ? '–' : String(Math.round(x)));
+  const pct = (x) => (x == null || !isFinite(x) ? '–' : Math.round(x * 100) + '%');
+  const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  const dt = (iso) => (iso ? new Date(iso + 'T12:00:00Z') : null);
+  const fmtDate = (iso, opts) => (iso ? dt(iso).toLocaleDateString('en-US', opts || { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '–');
+  const symOf = (name) => { const [a, b] = String(name).split(' '); return (a || '?')[0].toUpperCase() + (b ? b[0].toLowerCase() : (a[1] || '').toLowerCase()); };
+  const store = { get(k, d) { try { const v = localStorage.getItem('cvpr:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cvpr:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } } };
+
+  let D = null, HIST = [], byId = {}, tours = [];
+  const state = { subj: -1, alum: store.get('alum', false), inactive: store.get('inactive', false) };
+
+  // ---------------------------------------------------------------- data
+  async function load() {
+    try {
+      const r = await fetch('data.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      D = await r.json();
+    } catch (e) {
+      $('#loading').textContent = 'The ratings could not be loaded. Refresh the page to try again.';
+      return;
+    }
+    try { const r = await fetch('history.json', { cache: 'no-store' }); if (r.ok) HIST = await r.json(); } catch (e) { HIST = []; }
+    prep();
+    $('#loading').hidden = true;
+    route();
+    window.addEventListener('hashchange', route);
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(rerenderCharts, 150); });
+  }
+
+  function prep() {
+    tours = D.meta.tours.map((t) => ({ slug: t[0], name: t[1].replace(/ - (HS|MS|Open) Division$/, '').replace(/ - HS$/, ''), division: (t[1].match(/ - (.+)$/) || [])[1] || '', date: t[2], level: t[3], logged: !!t[4], buzz: !!t[5], games: t[6], single: t[7], cvTeams: t[8] }));
+    const now = dt(D.meta.updated);
+    const seasonStart = new Date(Date.UTC(now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1, 7, 1));
+    for (const p of D.players) {
+      byId[p.id] = p;
+      p.sym = symOf(p.name);
+      p.teamsNow = [...new Set(p.ev.filter((e) => dt(tours[e[0]].date) >= seasonStart).map((e) => e[1]).join(' / ').split(' / ').filter(Boolean))];
+      p.scTuh = p.sc ? p.sc[1] : 0;
+      p.thin = totalHeard(p) < 100 && p.scTuh < 300;
+      p.eff = SUBJ.map((s, k) => effGamma(p, k));
+    }
+    const cur = currentHS();
+    cur.sort((a, b) => b.power - a.power).forEach((p, k) => { p.rank = k + 1; });
+    $('#updated').textContent = 'Science Bowl · updated ' + fmtDate(D.meta.updated) + ' · ' + D.meta.tours.length + ' premier tournaments';
+    $('#foot').innerHTML = 'Data: isobowl premier tournaments and scrims, plus the team spreadsheet (2023–26). Refreshed every Sunday at 7pm Eastern. Last update ' + esc(fmtDate(D.meta.updated)) + '.';
+  }
+  const currentHS = () => D.players.filter((p) => p.status === 'cur' && p.level === 'HS');
+  const crefOf = (p, s) => (p.level === 'MS' ? D.meta.crefMS : D.meta.cref)[s + 1];
+  // A player's subject power turned back into buzz-race strength, for the team builder.
+  function effGamma(p, s) {
+    const sub = p.sub[s]; const P = sub[0], m = sub[3] || D.meta.mbar, nu = sub[4] || 0;
+    let q = (P / 80 + nu) / m; q = Math.min(0.9, Math.max(0.001, q));
+    const c = crefOf(p, s); return { g: c * q / (1 - q), m, nu };
+  }
+  const powerIn = (p, s) => (s < 0 ? p.power : p.sub[s][0]);
+  const tIn = (p, s) => (s < 0 ? p.T : p.sub[s][1]);
+  const sIn = (p, s) => (s < 0 ? p.S : p.sub[s][2]);
+
+  // ---------------------------------------------------------------- routing
+  function route() {
+    const h = (location.hash || '#board').slice(1);
+    let view = 'board', arg = null;
+    if (h.startsWith('p-') && byId[h.slice(2)]) { view = 'player'; arg = h.slice(2); }
+    else if (['board', 'compare', 'builder', 'how'].includes(h)) view = h;
+    $$('.view').forEach((v) => { v.hidden = v.id !== 'view-' + view; });
+    $$('nav.tabs a').forEach((a) => { if (a.dataset.view === (view === 'player' ? 'board' : view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (view === 'board') renderBoard();
+    if (view === 'player') renderPlayer(arg);
+    if (view === 'compare') renderCompare();
+    if (view === 'builder') renderBuilder();
+    if (view === 'how') renderHow();
+    window.scrollTo(0, 0);
+    current = { view, arg };
+  }
+  let current = { view: 'board' };
+  function rerenderCharts() {
+    if (current.view === 'player') renderPlayerCharts(byId[current.arg]);
+    if (current.view === 'compare') renderCompareCharts();
+  }
+
+  // ---------------------------------------------------------------- leaderboard
+  function renderBoard() {
+    const seg = $('#subj-seg');
+    if (!seg.childElementCount) {
+      seg.innerHTML = ['Overall'].concat(SUBJ.map((s) => s.n)).map((n, k) => `<button type="button" data-s="${k - 1}">${esc(n)}</button>`).join('');
+      seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.subj = +b.dataset.s; renderBoard(); });
+      const ta = $('#t-alum'), ti = $('#t-inactive');
+      ta.checked = state.alum; ti.checked = state.inactive;
+      ta.addEventListener('change', () => { state.alum = ta.checked; store.set('alum', state.alum); renderBoard(); });
+      ti.addEventListener('change', () => { state.inactive = ti.checked; store.set('inactive', state.inactive); renderBoard(); });
+    }
+    $$('#subj-seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.s === state.subj)));
+    const s = state.subj;
+    const subjName = s < 0 ? 'Overall' : SUBJ[s].n;
+    $('#board-title').textContent = s < 0 ? 'Leaderboard' : subjName + ' leaderboard';
+    $('#board-lede').textContent = s < 0
+      ? 'Power reads like points per game against typical premier-tournament opponents. Tap a player for the full breakdown.'
+      : subjName + ' power is the same scale as if every tossup were ' + subjName.toLowerCase() + '. It mixes tournament and scrim results the same way as overall Power.';
+
+    const cur = currentHS().slice().sort((a, b) => powerIn(b, s) - powerIn(a, s));
+    // podium
+    $('#podium').innerHTML = cur.slice(0, 3).map((p, k) => `
+      <a class="tile" href="#p-${esc(p.id)}">
+        <span class="tile-top"><span>${k + 1}</span><span>${esc(s < 0 ? 'Power' : SUBJ[s].n)}</span></span>
+        <span class="tile-sym">${esc(p.sym)}</span>
+        <span class="tile-name">${esc(p.name)}</span>
+        <span class="tile-mass"><b>${f1(powerIn(p, s))}</b>${p.trend != null && s < 0 ? ' · ' + trendHTML(p.trend) : ''}</span>
+      </a>`).join('');
+
+    const groups = [{ title: null, rows: cur }];
+    if (state.alum) groups.push({ title: 'Alumni', rows: D.players.filter((p) => p.status === 'alum').sort((a, b) => powerIn(b, s) - powerIn(a, s)) });
+    if (state.inactive) groups.push({ title: 'Inactive · no games since 2024–25', rows: D.players.filter((p) => p.status === 'inactive').sort((a, b) => powerIn(b, s) - powerIn(a, s)) });
+    const ms = D.players.filter((p) => p.level === 'MS' && p.status !== 'alum');
+    if (ms.length) groups.push({ title: 'Middle school · rated against middle-school fields', rows: ms.sort((a, b) => powerIn(b, s) - powerIn(a, s)) });
+    const maxP = Math.max(1, ...groups.flatMap((g) => g.rows.map((p) => powerIn(p, s))));
+
+    let head, row;
+    if (s < 0) {
+      head = `<tr><th class="l">#</th><th class="l">Player</th><th>Power</th><th class="hide-xs">Tournament</th><th class="hide-xs">Scrim</th><th class="hide-sm">Since last season</th><th class="hide-sm" title="Average point in the question where correct buzzes came; lower is earlier">Avg buzz</th><th class="hide-sm">Tossups heard</th><th class="hide-sm" title="Tournament power percentile among premier players">Premier pct</th></tr>`;
+      row = (p, rank) => `<tr class="${p.status !== 'cur' ? 'dim' : ''}">
+        <td class="l rank">${rank}</td>
+        <td class="l">${plLink(p)}${chips(p)}</td>
+        <td><div class="pw"><div class="bar"><i style="width:${Math.max(0, powerIn(p, s)) / maxP * 100}%"></i></div><b>${f1(p.power)}</b></div></td>
+        <td class="hide-xs">${f1(p.T)}</td><td class="hide-xs">${f1(p.S)}</td>
+        <td class="hide-sm">${p.trend == null ? '<span class="muted">–</span>' : trendHTML(p.trend)}</td>
+        <td class="hide-sm">${p.tot[7] == null ? '<span class="muted">–</span>' : '@' + pct(p.tot[7])}</td>
+        <td class="hide-sm">${p.nT ? f0(totalHeard(p)) : '<span class="muted">–</span>'}</td>
+        <td class="hide-sm">${p.pct == null ? '<span class="muted">–</span>' : ordinal(Math.round(p.pct * 100))}</td>
+      </tr>`;
+    } else {
+      head = `<tr><th class="l">#</th><th class="l">Player</th><th>${esc(SUBJ[s].n)} power</th><th class="hide-xs">Tournament</th><th class="hide-xs">Scrim</th><th class="hide-sm">Tourney heard</th><th class="hide-sm">Correct</th><th class="hide-sm">Negs</th><th class="hide-sm">Scrim conv.</th></tr>`;
+      row = (p, rank) => { const st = p.sst[s]; const sc = p.sc ? p.sc[7][s] : null; return `<tr class="${p.status !== 'cur' ? 'dim' : ''}">
+        <td class="l rank">${rank}</td>
+        <td class="l">${plLink(p)}${chips(p)}</td>
+        <td><div class="pw"><div class="bar"><i style="width:${Math.max(0, powerIn(p, s)) / maxP * 100}%"></i></div><b>${f1(powerIn(p, s))}</b></div></td>
+        <td class="hide-xs">${f1(tIn(p, s))}</td><td class="hide-xs">${f1(sIn(p, s))}</td>
+        <td class="hide-sm">${st[0] || '<span class="muted">–</span>'}</td><td class="hide-sm">${st[0] ? st[1] : '<span class="muted">–</span>'}</td><td class="hide-sm">${st[0] ? st[2] : '<span class="muted">–</span>'}</td>
+        <td class="hide-sm">${sc && sc[0] ? pct(sc[1] / sc[0]) + ' <span class="muted small">of ' + sc[0] + '</span>' : '<span class="muted">–</span>'}</td>
+      </tr>`; };
+    }
+    const cols = 9;
+    let body = '';
+    for (const g of groups) {
+      if (!g.rows.length) continue;
+      if (g.title) body += `<tr class="subhead"><td colspan="${cols}">${esc(g.title)}</td></tr>`;
+      g.rows.forEach((p, k) => { body += row(p, g.title ? '' : k + 1); });
+    }
+    $('#board-table').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+    $('#board-notes').innerHTML = [
+      'Tournament power comes from every tossup in isobowl premier tournaments plus past seasons from the team spreadsheet; recent games count most.',
+      'Scrim power converts isobowl practice stats to the same scale. Power blends the two about 60/40, leaning on whichever has more data.',
+      '<span class="chip note" style="margin-left:0">few games</span> means under about five games of tournament data and few scrims, so that number can move a lot.'
+    ].map((t) => `<li>${t}</li>`).join('');
+  }
+  const totalHeard = (p) => p.tot[1] + p.sea.reduce((a, r) => a + (r[3] || 0), 0);
+  const plLink = (p) => `<a class="pl" href="#p-${esc(p.id)}"><span class="sym" aria-hidden="true">${esc(p.sym)}</span><span class="pn">${esc(p.name)}</span></a>`;
+  function chips(p) {
+    const c = [];
+    if (p.status === 'alum') c.push('Alumni');
+    if (p.status === 'inactive') c.push('Inactive');
+    if (p.level === 'MS') c.push('MS');
+    let h = c.map((t) => `<span class="chip">${t}</span>`).join('');
+    if (p.thin && p.status === 'cur') h += '<span class="chip note">few games</span>';
+    return h;
+  }
+  const trendHTML = (t) => (Math.abs(t) < 0.05 ? '<span class="muted">±0.0</span>' : t > 0 ? `<span class="up">▲ ${f1(t)}</span>` : `<span class="down">▼ ${f1(-t)}</span>`);
+
+  // ---------------------------------------------------------------- player page
+  function renderPlayer(id) {
+    const p = byId[id];
+    document.title = p.name + ' · Collierville Power Rankings';
+    const statusTxt = p.status === 'alum' ? 'Alumni' : p.status === 'inactive' ? 'Inactive' : p.level === 'MS' ? 'Middle school' : 'Current roster';
+    const rankTxt = p.rank ? p.rank : '–';
+    const best = p.sub.map((x, k) => [x[0], k]).sort((a, b) => b[0] - a[0])[0];
+    const subjNote = p.sub.every((x) => x[5] < 1 && !x[6]) ? '' : SUBJ[best[1]].n;
+    $('#p-hero').innerHTML = `
+      <div class="hero">
+        <div class="tile" aria-hidden="true"><span class="tile-top"><span>${rankTxt}</span><span>${p.level}</span></span><span class="tile-sym">${esc(p.sym)}</span><span class="tile-name">${esc(p.name)}</span><span class="tile-mass">${f1(p.power)}</span></div>
+        <div>
+          <h2>${esc(p.name)}</h2>
+          <div class="meta"><span class="chip">${statusTxt}</span>${p.rank ? `<span class="chip">#${p.rank} on the current team</span>` : ''}${p.teamsNow.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}${p.thin && p.status === 'cur' ? '<span class="chip note">few games</span>' : ''}</div>
+          <p class="lede">${heroLine(p, subjNote)}</p>
+        </div>
+        <div class="big"><div class="val">${f1(p.power)}</div><div class="lbl">Power</div></div>
+      </div>
+      <div class="facts">
+        <div><div class="k">Tournament power</div><div class="v">${f1(p.T)}${p.pct != null ? ` <small>${ordinal(Math.round(p.pct * 100))} pct of ${D.meta.field} premier players</small>` : ''}</div></div>
+        <div><div class="k">Scrim power</div><div class="v">${p.S == null ? (p.level === 'MS' && p.sc ? '– <small>not used for MS</small>' : '–') : f1(p.S)}${p.sc ? ` <small>${p.sc[0]} scrims</small>` : ''}</div></div>
+        <div><div class="k">Since last season</div><div class="v">${p.trend == null ? '–' : trendHTML(p.trend)}</div></div>
+        <div><div class="k">Avg buzz</div><div class="v">${p.tot[7] == null ? '–' : '@' + pct(p.tot[7])} <small>${p.tot[7] == null ? '' : 'of the question'}</small></div></div>
+        <div><div class="k">Last played</div><div class="v">${fmtDate(p.last)}</div></div>
+      </div>`;
+    renderPlayerCharts(p);
+    renderEvents(p);
+    renderSeasons(p);
+    renderScrims(p);
+  }
+  function heroLine(p, best) {
+    const bits = [];
+    if (best) bits.push('Strongest subject: ' + best + '.');
+    const tuh = totalHeard(p);
+    if (tuh) bits.push(`${tuh} tournament tossups heard on record${p.sea.length ? ' (including spreadsheet seasons)' : ''}.`);
+    if (p.sc) bits.push(`${p.sc[1]} scrim tossups.`);
+    return esc(bits.join(' '));
+  }
+  function renderPlayerCharts(p) {
+    // subjects
+    const tipFor = (k) => { const x = p.sub[k]; return `<b>${SUBJ[k].n}: ${f1(x[0])}</b><br>Tournament ${f1(x[1])} · ${f0(x[5])} recent tossups<br>Scrim ${f1(x[2])}${x[6] ? ' · ' + x[6] + ' tossups' : ''}`; };
+    barChart($('#p-subjects'), SUBJ.map((s, k) => ({ label: s.n, vals: [p.sub[k][0]], tips: [tipFor(k)] })), [{ cls: 's1', name: 'Power' }]);
+    $('#p-sub-legend').innerHTML = '';
+    const noSubj = p.sub.every((x) => !p.sst.some((r) => r[0]) && !x[6]);
+    $('#p-sub-note').textContent = noSubj ? 'No subject-level data yet (spreadsheet seasons have no subject split), so every subject shows the general rating.' : 'Hover a bar for the tournament and scrim parts.';
+    // over time
+    const series = [{ name: 'Tournament power', cls: 's1', pts: p.hist.map((h) => ({ x: dt(h[0]).getTime(), y: h[1], label: h[2] })) }];
+    const weekly = HIST.map((h) => ({ x: dt(h.d).getTime(), y: h.p[p.id] ? h.p[p.id][0] : null, label: 'Weekly update' })).filter((q) => q.y != null);
+    if (weekly.length >= 2) series.push({ name: 'Overall power (weekly)', cls: 's2', pts: weekly });
+    lineChart($('#p-time'), series);
+    $('#p-time-legend').innerHTML = series.length > 1 ? legendHTML(series) : '';
+    $('#p-time-note').textContent = series.length > 1
+      ? 'Tournament power after each event or season; the weekly line includes scrims.'
+      : 'Tournament power as of each event or spreadsheet season. A weekly overall line (with scrims) starts once the Sunday updates add a second point.';
+  }
+  function renderEvents(p) {
+    if (!p.ev.length) { $('#p-events').innerHTML = '<tbody><tr><td class="l muted">No isobowl tournament games yet.</td></tr></tbody>'; $('#p-event-notes').innerHTML = ''; return; }
+    const rows = p.ev.slice().sort((a, b) => tours[b[0]].date.localeCompare(tours[a[0]].date)).map((e) => {
+      const t = tours[e[0]];
+      const [, team, gpAll, gpLog, tuh, c, ic, inc, neg, pts, buzz, evP, w, l, lvl] = e;
+      const logged = gpLog > 0;
+      const note = !logged ? '<span class="chip">team scores only</span>' : gpLog < gpAll ? `<span class="chip">${gpLog} of ${gpAll} games logged</span>` : '';
+      return `<tr>
+        <td class="l"><b>${esc(t.name)}</b>${lvl === 'MS' ? '<span class="chip">MS</span>' : ''}${t.single ? `<span class="chip">${esc(SUBJ.find((s) => s.k === t.single).n)} only</span>` : ''}<div class="small muted">${fmtDate(t.date)} · ${esc(team)}</div></td>
+        <td>${w}–${l}</td>
+        <td>${gpAll}</td>
+        <td>${logged ? tuh : '–'}</td>
+        <td>${logged ? pts : '–'}</td>
+        <td class="hide-sm">${logged ? f1(pts / Math.max(1, gpLog)) : '–'}</td>
+        <td>${logged ? (c + ic) + (ic ? ` <span class="muted small">(${ic} early)</span>` : '') : '–'}</td>
+        <td>${logged ? neg : '–'}</td>
+        <td class="hide-sm">${logged && buzz != null ? '@' + pct(buzz) : '–'}</td>
+        <td><b>${evP == null ? '–' : f1(evP)}</b>${note ? '<div>' + note + '</div>' : ''}</td>
+      </tr>`;
+    }).join('');
+    $('#p-events').innerHTML = `<thead><tr><th class="l">Tournament</th><th>W–L</th><th>Games</th><th>Heard</th><th>Pts</th><th class="hide-sm">PPG</th><th>Correct</th><th>Negs</th><th class="hide-sm">Avg buzz</th><th>Event power</th></tr></thead><tbody>${rows}</tbody>`;
+    const notes = [
+      'Event power rates that tournament on its own (with a light pull toward average), so small events swing more.',
+      '"Early" correct buzzes are interrupts that came before the question finished; those count up to double in Power.'
+    ];
+    if (p.ev.some((e) => !e[3])) notes.push('Some games only recorded team scores on isobowl, so they show the record but no individual stats.');
+    $('#p-event-notes').innerHTML = notes.map((t) => `<li>${esc(t)}</li>`).join('');
+  }
+  function renderSeasons(p) {
+    if (!p.sea.length) { $('#p-seasons').innerHTML = '<tbody><tr><td class="l muted">No spreadsheet seasons for this player.</td></tr></tbody>'; return; }
+    const rows = p.sea.slice().reverse().map((r) => {
+      const [season, invis, games, tuh, buzzes, points, corrects, negs, sp] = r;
+      return `<tr><td class="l"><b>${esc(season)}</b><div class="small muted">${invis} invitational${invis === 1 ? '' : 's'}</div></td><td>${games}</td><td>${tuh}</td><td>${points}</td><td>${f1(points / Math.max(1, games))}</td><td class="hide-xs" title="Correct buzzes out of all buzzes">${buzzes ? pct(corrects / buzzes) : '–'}</td><td><b>${f1(sp)}</b></td></tr>`;
+    }).join('');
+    $('#p-seasons').innerHTML = `<thead><tr><th class="l">Season</th><th>Games</th><th>TUH</th><th>Pts</th><th>PPG</th><th class="hide-xs">Accuracy</th><th>Power</th></tr></thead><tbody>${rows}</tbody>`;
+  }
+  function renderScrims(p) {
+    const el = $('#p-scrims');
+    if (!p.sc) { el.innerHTML = '<p class="empty">No isobowl scrims found for this player.</p>'; return; }
+    const [mp, tuh, c, inc, neg, pts, modes, subj] = p.sc;
+    el.innerHTML = `
+      <div class="facts two" style="margin-top:0">
+        <div><div class="k">Scrims</div><div class="v">${mp}</div></div>
+        <div><div class="k">Tossups heard</div><div class="v">${tuh}</div></div>
+        <div><div class="k">Conversion</div><div class="v">${pct(c / Math.max(1, tuh))} <small>${c} correct</small></div></div>
+        <div><div class="k">Negs</div><div class="v">${neg} <small>${pct(neg / Math.max(1, tuh))} of tossups</small></div></div>
+      </div>
+      <div class="tablewrap" style="margin-top:12px"><table>
+        <thead><tr><th class="l">Subject</th><th>Heard</th><th>Correct</th><th>Conv.</th><th>Negs</th></tr></thead>
+        <tbody>${SUBJ.map((s, k) => `<tr><td class="l">${s.n}</td><td>${subj[k][0]}</td><td>${subj[k][1]}</td><td>${subj[k][0] ? pct(subj[k][1] / subj[k][0]) : '–'}</td><td>${subj[k][2]}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <p class="small muted" style="margin:8px 0 0">${modes[0]} casual, ${modes[1]} free-for-all${modes[2] ? ', ' + modes[2] + ' tournament-style' : ''}.${p.level === 'MS' ? ' Middle-school ratings use tournament games only.' : ''}</p>`;
+  }
+
+  // ---------------------------------------------------------------- compare
+  function playerOptions(sel) {
+    const list = D.players.slice().sort((a, b) => (a.status === 'cur' ? 0 : 1) - (b.status === 'cur' ? 0 : 1) || b.power - a.power);
+    return list.map((p) => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}${p.status === 'alum' ? ' (alumni)' : p.status === 'inactive' ? ' (inactive)' : p.level === 'MS' ? ' (MS)' : ''} · ${f1(p.power)}</option>`).join('');
+  }
+  function renderCompare() {
+    const cur = currentHS().sort((a, b) => b.power - a.power);
+    const a0 = store.get('cmpA', cur[0] && cur[0].id), b0 = store.get('cmpB', cur[1] && cur[1].id);
+    const A = $('#cmp-a'), B = $('#cmp-b');
+    A.innerHTML = playerOptions(byId[a0] ? a0 : cur[0].id);
+    B.innerHTML = playerOptions(byId[b0] ? b0 : cur[1].id);
+    if (!A.dataset.bound) {
+      A.dataset.bound = '1';
+      A.addEventListener('change', () => { store.set('cmpA', A.value); renderCompareCharts(); });
+      B.addEventListener('change', () => { store.set('cmpB', B.value); renderCompareCharts(); });
+    }
+    renderCompareCharts();
+  }
+  function renderCompareCharts() {
+    const a = byId[$('#cmp-a').value], b = byId[$('#cmp-b').value];
+    if (!a || !b) return;
+    const ser = [{ cls: 's1', name: a.name }, { cls: 's2', name: b.name }];
+    $('#cmp-legend').innerHTML = legendHTML(ser, true);
+    barChart($('#cmp-subjects'), SUBJ.map((s, k) => ({ label: s.n, vals: [a.sub[k][0], b.sub[k][0]], tips: [`<b>${esc(a.name)}</b> · ${s.n} ${f1(a.sub[k][0])}`, `<b>${esc(b.name)}</b> · ${s.n} ${f1(b.sub[k][0])}`] })), ser);
+    const ts = [a, b].map((p, k) => ({ name: p.name, cls: k ? 's2' : 's1', pts: p.hist.map((h) => ({ x: dt(h[0]).getTime(), y: h[1], label: h[2] })) }));
+    $('#cmp-time-legend').innerHTML = legendHTML(ts);
+    lineChart($('#cmp-time'), ts);
+    const rows = [
+      ['Power', (p) => f1(p.power), (p) => p.power],
+      ['Tournament power', (p) => f1(p.T), (p) => p.T],
+      ['Scrim power', (p) => f1(p.S), (p) => p.S],
+      ['Since last season', (p) => (p.trend == null ? '–' : (p.trend > 0 ? '+' : '') + f1(p.trend)), (p) => p.trend],
+      ['Premier percentile', (p) => (p.pct == null ? '–' : ordinal(Math.round(p.pct * 100))), (p) => p.pct],
+      ['Tournament tossups heard', (p) => f0(totalHeard(p)), null],
+      ['Tournament points per tossup', (p) => { const t = p.tot[1] + p.sea.reduce((s, r) => s + r[3], 0); const pts = p.tot[6] + p.sea.reduce((s, r) => s + r[5], 0); return t ? (pts / t).toFixed(2) : '–'; }, null],
+      ['Avg buzz (lower is earlier)', (p) => (p.tot[7] == null ? '–' : '@' + pct(p.tot[7])), null],
+      ['Scrim conversion', (p) => (p.sc ? pct(p.sc[2] / Math.max(1, p.sc[1])) : '–'), null],
+      ['Scrim tossups heard', (p) => (p.sc ? p.sc[1] : '–'), null]
+    ].concat(SUBJ.map((s, k) => [s.n + ' power', (p) => f1(p.sub[k][0]), (p) => p.sub[k][0]]));
+    $('#cmp-table').innerHTML = `<thead><tr><th class="l">Stat</th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr></thead><tbody>${rows.map(([n, f, v]) => {
+      let ca = '', cb = '';
+      if (v) { const x = v(a), y = v(b); if (x != null && y != null && Math.abs(x - y) > 0.05) { if (x > y) ca = ' style="font-weight:700"'; else cb = ' style="font-weight:700"'; } }
+      return `<tr><td class="l">${esc(n)}</td><td${ca}>${f(a)}</td><td${cb}>${f(b)}</td></tr>`;
+    }).join('')}</tbody>`;
+  }
+
+  // ---------------------------------------------------------------- team builder
+  let bState = null;
+  function renderBuilder() {
+    const cands = D.players.filter((p) => p.status === 'cur' && p.level === 'HS').sort((a, b) => b.power - a.power);
+    if (!bState) {
+      const saved = store.get('builder', null);
+      // default: everyone with isobowl games or scrims (spreadsheet-only players have no subject data)
+      bState = { avail: new Set(saved ? saved.avail.filter((id) => byId[id]) : cands.filter((p) => p.ev.length || p.sc).map((p) => p.id)), lock: new Set(saved ? saved.lock.filter((id) => byId[id]) : []) };
+    }
+    const pool = $('#b-pool');
+    pool.innerHTML = cands.map((p) => {
+      const on = bState.avail.has(p.id), lk = bState.lock.has(p.id);
+      const top = p.sub.map((x, k) => [x[0], k]).sort((x, y) => y[0] - x[0])[0];
+      return `<label class="${on ? '' : 'off'}"><input type="checkbox" data-id="${esc(p.id)}"${on ? ' checked' : ''}><span class="sym" aria-hidden="true">${esc(p.sym)}</span><span class="nm">${esc(p.name)}<small>${p.ev.length || p.sc ? 'Best: ' + esc(SUBJ[top[1]].n) : 'Spreadsheet only'}</small></span><span class="pv">${f1(p.power)}</span><button type="button" class="pin" data-pin="${esc(p.id)}" aria-pressed="${lk}" title="Keep on Team A" aria-label="Keep ${esc(p.name)} on Team A">A</button></label>`;
+    }).join('');
+    if (!pool.dataset.bound) {
+      pool.dataset.bound = '1';
+      pool.addEventListener('change', (e) => { const id = e.target.dataset.id; if (!id) return; if (e.target.checked) bState.avail.add(id); else { bState.avail.delete(id); bState.lock.delete(id); } saveB(); renderBuilder(); });
+      pool.addEventListener('click', (e) => { const b = e.target.closest('.pin'); if (!b) return; e.preventDefault(); const id = b.dataset.pin; if (bState.lock.has(id)) bState.lock.delete(id); else { bState.lock.add(id); bState.avail.add(id); } saveB(); renderBuilder(); });
+      $('#b-all').addEventListener('click', () => { cands.forEach((p) => bState.avail.add(p.id)); saveB(); renderBuilder(); });
+      $('#b-none').addEventListener('click', () => { bState.avail.clear(); bState.lock.clear(); saveB(); renderBuilder(); });
+    }
+    const avail = cands.filter((p) => bState.avail.has(p.id));
+    const locked = avail.filter((p) => bState.lock.has(p.id)).slice(0, 4);
+    const teams = [];
+    let left = avail.slice();
+    for (const name of ['Team A', 'Team B', 'Team C']) {
+      if (left.length < 4) break;
+      const must = name === 'Team A' ? locked : [];
+      const best = bestTeam(left, must);
+      if (!best) break;
+      teams.push({ name, ...best });
+      left = left.filter((p) => !best.players.includes(p));
+    }
+    const out = $('#b-teams');
+    if (!teams.length) { out.innerHTML = '<div class="panel"><p class="empty">Select at least four available players to build a team.</p></div>'; $('#b-note').textContent = ''; return; }
+    out.innerHTML = teams.map((t) => `
+      <div class="team">
+        <div class="team-h"><h3>${t.name}</h3><div class="ep"><b>${f1(t.pts)}</b><div class="small muted">expected tossup pts / game</div></div></div>
+        <ul class="roster">${t.players.map((p) => `<li>${plLink(p)}${bState.lock.has(p.id) && t.name === 'Team A' ? '<span class="chip">locked</span>' : ''}<span class="role">${esc(t.roles[p.id])}</span></li>`).join('')}</ul>
+        <h3 class="small" style="margin:0 0 6px">Chance to take a tossup vs a typical premier team</h3>
+        <div class="cov">${SUBJ.map((s, k) => `<div><span>${s.n}</span><span class="bar"><i style="width:${Math.round(t.cov[k] * 100)}%"></i></span><span class="num" style="text-align:right">${pct(t.cov[k])}</span></div>`).join('')}</div>
+      </div>`).join('') + (left.length ? `<div class="team"><div class="team-h"><h3>Alternates</h3></div><ul class="roster">${left.map((p) => `<li>${plLink(p)}<span class="role">${f1(p.power)}</span></li>`).join('')}</ul></div>` : '');
+    $('#b-note').textContent = 'Expected points count tossups only (bonuses depend on the whole team) against four typical premier players. Roles show the subject where each player adds the most to that lineup.';
+  }
+  function saveB() { store.set('builder', { avail: [...bState.avail], lock: [...bState.lock] }); }
+  function teamValue(ps) {
+    let pts = 0; const cov = [];
+    const share = D.meta.share;
+    for (let s = 0; s < 6; s++) {
+      const g0 = D.meta.cref[s + 1] - 7;
+      let sg = 0; for (const p of ps) sg += p.eff[s].g;
+      const den = sg + 4 + g0;
+      let ptsS = 0; for (const p of ps) ptsS += 4 * p.eff[s].m * p.eff[s].g / den - 4 * p.eff[s].nu;
+      cov.push(sg / den); pts += share[s] * ptsS;
+    }
+    return { pts: 20 * pts, cov };
+  }
+  function bestTeam(list, must) {
+    const n = list.length; let best = null;
+    const mustIds = new Set(must.map((p) => p.id));
+    const rest = list.filter((p) => !mustIds.has(p.id));
+    const need = 4 - must.length;
+    const combos = (arr, k, start, acc, out) => { if (acc.length === k) { out(acc); return; } for (let i = start; i < arr.length; i++) { acc.push(arr[i]); combos(arr, k, i + 1, acc, out); acc.pop(); } };
+    if (n < 4 || need < 0) return null;
+    combos(rest, need, 0, [], (acc) => { const team = must.concat(acc); const v = teamValue(team); if (!best || v.pts > best.pts) best = { players: team.slice(), pts: v.pts, cov: v.cov }; });
+    if (!best) return null;
+    // role: the subject where removing the player costs the team the most
+    best.roles = {};
+    for (const p of best.players) {
+      const others = best.players.filter((q) => q !== p);
+      let bestS = 0, bestLoss = -Infinity;
+      for (let s = 0; s < 6; s++) {
+        const with1 = covPts(best.players, s), without = covPts(others, s);
+        const loss = (with1 - without) * D.meta.share[s];
+        if (loss > bestLoss) { bestLoss = loss; bestS = s; }
+      }
+      best.roles[p.id] = SUBJ[bestS].n;
+    }
+    best.players.sort((a, b) => b.power - a.power);
+    return best;
+  }
+  function covPts(ps, s) {
+    const g0 = D.meta.cref[s + 1] - 7; let sg = 0; for (const p of ps) sg += p.eff[s].g;
+    const den = sg + 4 + g0; let pts = 0; for (const p of ps) pts += 4 * p.eff[s].m * p.eff[s].g / den - 4 * p.eff[s].nu;
+    return pts;
+  }
+
+  // ---------------------------------------------------------------- how it works
+  function renderHow() {
+    const m = D.meta;
+    const cvT = tours.filter((t) => t.cvTeams && t.cvTeams.length);
+    $('#how').innerHTML = `
+      <h2>How Power works</h2>
+      <p class="lede">One number per player, on a scale that reads like points per game. A 10 means about 10 tossup points a game against typical premier-tournament opponents.</p>
+      <h3>The scale</h3>
+      <p class="formula">Power = 20 × (4 × celerity × chance to win a tossup − 4 × neg rate)</p>
+      <p>"Chance to win a tossup" is how often the player would get a tossup in a room of typical premier players. Twenty tossups make a game. Negs (wrong interrupts) cost 4 points each, the same as in the spreadsheet.</p>
+      <h3>Celerity</h3>
+      <p>Early buzzes count more. A correct buzz is worth 1 + the share of the question still unread: a buzz halfway through counts 1.5×, a buzz on the first word up to 2×, and a buzz after the question ends counts 1×. Tournaments that didn't record buzz points give an interrupt-correct the average early value (${m.mInt}×).</p>
+      <h3>Opponents count</h3>
+      <p>The model rates all ${m.players.toLocaleString()} players across ${m.tours.length} premier tournaments (${m.tossups.toLocaleString()} tossups), not just Collierville. On each tossup, everyone on the floor races for it, so taking a tossup from a strong room counts more than from a weak one, and playing beside strong teammates isn't held against you. Only Collierville players are shown.</p>
+      <h3>Scrims, about 40%</h3>
+      <p>Scrim stats (isobowl practice) are converted to the same scale using ${m.calib.cal.n} players across the premier field who have both scrims and tournament games. Power blends tournament and scrim power about 60/40, leaning toward whichever has more data: a player with lots of scrims and few tournaments leans on scrims, and the reverse. Each subject rating blends that subject's tournament and scrim results the same way. Middle-school ratings use tournament games only.</p>
+      <h3>Recent games count most</h3>
+      <p>Every tossup and season loses half its weight for each 150 days that came before the player's most recent data. Improvement shows up quickly, while one game doesn't erase a season. Alumni keep the rating from their last games. "Since last season" is the change in tournament power since June 30.</p>
+      <h3>Past seasons</h3>
+      <p>Seasons from the team spreadsheet (2023–24 to 2025–26) count as games against an average field, using Total Points as recorded. They have no subject split, so a player with only spreadsheet data shows the same value in every subject.</p>
+      <h3>Small samples</h3>
+      <p>Everyone starts with the equivalent of about one and a half games at an average level, which keeps one hot or cold tournament from dominating. A <span class="chip note" style="margin-left:0">few games</span> tag marks players whose numbers rest on very little data.</p>
+      <h3>Subjects</h3>
+      <p>Each subject has its own rating from that subject's tossups, pulled toward the player's overall level when there are only a few. Overall Power uses every tossup together, so it reflects the usual premier mix (Energy is rare, about ${Math.round(m.share[5] * 100)}% of tossups). Overall Power isn't simply the average of the subject ratings.</p>
+      <h3>Team builder</h3>
+      <p>The builder tries every four-player combination of the available players and keeps the one with the most expected tossup points against a typical premier team. Players buzzing into the same subject crowd each other out, so the builder values coverage rather than just stacking the top four.</p>
+      <h3>Data</h3>
+      <ul>
+        <li>isobowl premier tournaments with Collierville players: ${cvT.map((t) => esc(t.name) + ' (' + fmtDate(t.date, { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ')').join(', ')}. Games Collierville players played for other teams under their own isobowl accounts count too.</li>
+        <li>The Hawaii Science Bowl Tournament and most ISOBowl Invitational RISE games recorded only team scores, so they show records but don't move individual ratings.</li>
+        <li>Percentiles compare tournament power with ${m.field} premier players who heard at least 40 tossups.</li>
+        <li>Refreshed every Sunday at 7pm Eastern from isobowl, and on request. Last update ${esc(fmtDate(m.updated))}.</li>
+      </ul>`;
+  }
+
+  // ---------------------------------------------------------------- charts
+  const tip = $('#tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > window.innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > window.innerHeight - 8) top = y - r.height - 14;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  const hideTip = () => { tip.hidden = true; };
+  function legendHTML(series, dot) { return series.map((s) => `<span><i class="${dot ? 'dot' : ''}" style="background:var(--${s.cls})"></i>${esc(s.name)}</span>`).join(''); }
+  function niceTicks(lo, hi, n) {
+    if (hi - lo < 1e-9) { hi = lo + 1; }
+    const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw) || 10 * mag;
+    const t = []; for (let v = Math.floor(lo / step) * step; v <= hi + step * 0.001; v += step) t.push(Math.round(v * 1000) / 1000);
+    if (t[t.length - 1] < hi) t.push(t[t.length - 1] + step);
+    return t;
+  }
+
+  function barChart(host, rows, series) {
+    const W = Math.max(260, host.clientWidth || 300);
+    const ns = series.length, barH = ns > 1 ? 12 : 16, gap = 2, rowH = ns * barH + (ns - 1) * gap + 16;
+    const labW = W < 380 ? 92 : 108, valW = 40;
+    const H = rows.length * rowH + 22;
+    const vals = rows.flatMap((r) => r.vals);
+    let lo = Math.min(0, ...vals), hi = Math.max(1, ...vals);
+    const ticks = niceTicks(lo, hi, 4); lo = ticks[0]; hi = ticks[ticks.length - 1];
+    const x0 = labW, x1 = W - valW;
+    const X = (v) => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Power by subject">`;
+    for (const t of ticks) svg += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H - 20}" stroke="var(--grid)" stroke-width="1"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
+    svg += `<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H - 20}" stroke="var(--axis)" stroke-width="1"/>`;
+    const hits = [];
+    rows.forEach((r, i) => {
+      const y = i * rowH + 8;
+      svg += `<text class="lbl" x="0" y="${y + (ns * barH + (ns - 1) * gap) / 2 + 4}">${esc(r.label)}</text>`;
+      r.vals.forEach((v, k) => {
+        const by = y + k * (barH + gap);
+        const xa = X(Math.min(0, v)), xb = X(Math.max(0, v)), w = Math.max(1, xb - xa);
+        const rad = Math.min(4, w / 2);
+        // square at the baseline, rounded at the data end
+        const path = v >= 0
+          ? `M${xa},${by}h${w - rad}a${rad},${rad} 0 0 1 ${rad},${rad}v${barH - 2 * rad}a${rad},${rad} 0 0 1 -${rad},${rad}h-${w - rad}z`
+          : `M${xb},${by}h-${w - rad}a${rad},${rad} 0 0 0 -${rad},${rad}v${barH - 2 * rad}a${rad},${rad} 0 0 0 ${rad},${rad}h${w - rad}z`;
+        svg += `<path d="${path}" fill="var(--${series[k].cls})"/>`;
+        const tx = v >= 0 ? xb + 5 : xa - 5;
+        svg += `<text class="val" x="${tx}" y="${by + barH / 2 + 4}" text-anchor="${v >= 0 ? 'start' : 'end'}">${f1(v)}</text>`;
+        hits.push({ x: 0, y: by - 3, w: W, h: barH + 6, tip: r.tips ? r.tips[k] : esc(r.label) + ' ' + f1(v) });
+      });
+    });
+    hits.forEach((h, k) => { svg += `<rect data-h="${k}" x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" fill="transparent"/>`; });
+    svg += '</svg>';
+    host.innerHTML = svg;
+    host.onpointermove = (e) => { const k = e.target.dataset && e.target.dataset.h; if (k == null) { hideTip(); return; } showTip(hits[+k].tip, e.clientX, e.clientY); };
+    host.onpointerleave = hideTip;
+  }
+
+  function lineChart(host, series) {
+    const all = series.flatMap((s) => s.pts.map((p) => ({ ...p, s })));
+    if (!all.length) { host.innerHTML = '<p class="empty">No tournament or season data yet.</p>'; return; }
+    const W = Math.max(260, host.clientWidth || 300), H = 230;
+    const m = { l: 34, r: 44, t: 14, b: 26 };
+    let x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
+    if (x1 - x0 < 60 * DAY) { const mid = (x0 + x1) / 2; x0 = mid - 45 * DAY; x1 = mid + 45 * DAY; }
+    const pad = (x1 - x0) * 0.05; x0 -= pad; x1 += pad;
+    let lo = Math.min(0, ...all.map((p) => p.y)), hi = Math.max(1, ...all.map((p) => p.y));
+    const ticks = niceTicks(lo, hi, 4); lo = ticks[0]; hi = ticks[ticks.length - 1];
+    const X = (x) => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r);
+    const Y = (y) => m.t + (hi - y) / (hi - lo) * (H - m.t - m.b);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Power over time">`;
+    for (const t of ticks) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
+    // month ticks
+    const months = []; const d = new Date(x0); d.setUTCDate(1); d.setUTCHours(12);
+    while (d.getTime() <= x1) { if (d.getTime() >= x0) months.push(d.getTime()); d.setUTCMonth(d.getUTCMonth() + 1); }
+    const span = (x1 - x0) / DAY; const every = span > 900 ? 6 : span > 400 ? 3 : span > 150 ? 2 : 1;
+    let firstLabel = true;
+    months.forEach((t) => { const dd = new Date(t); if (dd.getUTCMonth() % every) return; svg += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${dd.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}${dd.getUTCMonth() < every || firstLabel ? " '" + String(dd.getUTCFullYear()).slice(2) : ''}</text>`; firstLabel = false; });
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(Math.max(lo, 0))}" y2="${Y(Math.max(lo, 0))}" stroke="var(--axis)" stroke-width="1"/>`;
+    for (const s of series) {
+      const pts = s.pts.slice().sort((a, b) => a.x - b.x);
+      if (pts.length > 1) {
+        svg += `<path d="M${pts.map((p) => X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1)).join('L')}" fill="none" stroke="var(--${s.cls})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      for (const p of pts) svg += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--${s.cls})" stroke="var(--surface)" stroke-width="2"/>`;
+      const last = pts[pts.length - 1];
+      svg += `<text class="val" x="${X(last.x) + 8}" y="${Y(last.y) + 4}">${f1(last.y)}</text>`;
+    }
+    svg += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-width="1" visibility="hidden"/>`;
+    svg += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" data-ov="1"/>`;
+    svg += '</svg>';
+    host.innerHTML = svg;
+    const svgEl = host.querySelector('svg'), xh = host.querySelector('#xh');
+    host.onpointermove = (e) => {
+      const r = svgEl.getBoundingClientRect(); const px = (e.clientX - r.left) * (W / r.width), py = (e.clientY - r.top) * (H / r.height);
+      let best = null, bd = Infinity;
+      for (const p of all) { const dd = Math.hypot(X(p.x) - px, (Y(p.y) - py) * 0.5); if (dd < bd) { bd = dd; best = p; } }
+      if (!best || bd > 60) { xh.setAttribute('visibility', 'hidden'); hideTip(); return; }
+      xh.setAttribute('x1', X(best.x)); xh.setAttribute('x2', X(best.x)); xh.setAttribute('visibility', 'visible');
+      showTip(`<b>${esc(best.label)}</b><br>${new Date(best.x).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}<br>${series.length > 1 ? esc(best.s.name) + ': ' : ''}<b>${f1(best.y)}</b>`, e.clientX, e.clientY);
+    };
+    host.onpointerleave = () => { xh.setAttribute('visibility', 'hidden'); hideTip(); };
+  }
+
+  load();
+})();
+</script>
+
+</body>
+</html>
