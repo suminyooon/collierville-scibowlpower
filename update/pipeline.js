@@ -76,12 +76,12 @@
       { id: 'kai-a', name: 'Kai A', status: 'cur', level: 'HS', accounts: [] },
       { id: 'daniel-h', name: 'Daniel H', status: 'cur', level: 'HS', accounts: ['6a04f8d634f3e5cbba3abf03'] },
       { id: 'shazeb-b', name: 'Shazeb B', status: 'cur', level: 'MS', accounts: ['6a04f88034f3e5cbba3abefc'] },
-      { id: 'sumin-y', name: 'Sumin Y', status: 'alum', level: 'HS', accounts: ['69b09b74d81009ff614dfddd'] },
-      { id: 'rehan-k', name: 'Rehan K', status: 'alum', level: 'HS', accounts: ['6a30aa58818435dceb211e7d', '69defe831244cc5a8c6b8a8d'] },
-      { id: 'shreyansh-a', name: 'Shreyansh A', status: 'alum', level: 'HS', accounts: [] },
-      { id: 'sai-b', name: 'Sai B', status: 'alum', level: 'HS', accounts: [] },
-      { id: 'sai-v', name: 'Sai V', status: 'alum', level: 'HS', accounts: [] },
-      { id: 'kal-k', name: 'Kal K', status: 'alum', level: 'HS', accounts: [] }
+      { id: 'sumin-y', name: 'Sumin Y', status: 'alum', grad: 2026, level: 'HS', accounts: ['69b09b74d81009ff614dfddd'] },
+      { id: 'rehan-k', name: 'Rehan K', status: 'alum', grad: 2026, level: 'HS', accounts: ['6a30aa58818435dceb211e7d', '69defe831244cc5a8c6b8a8d'] },
+      { id: 'shreyansh-a', name: 'Shreyansh A', status: 'alum', grad: 2026, level: 'HS', accounts: [] },
+      { id: 'sai-b', name: 'Sai B', status: 'alum', grad: 2026, level: 'HS', accounts: [] },
+      { id: 'sai-v', name: 'Sai V', status: 'alum', grad: 2026, level: 'HS', accounts: [] },
+      { id: 'kal-k', name: 'Kal K', status: 'alum', grad: 2025, level: 'HS', accounts: [] }
     ],
     // Team spreadsheet: [invis, games, TUH, buzzes, points, corrects, negs]. Points are trusted over corrects.
     sheet: {
@@ -436,7 +436,13 @@
           const accIdx = {};
           for (const u of accs) {
             const onCv = sideOf[u] === 'a' ? cvA : cvB;
-            const pl = playerFor(u, pmap[u], onCv, lvl);
+            let pl = playerFor(u, pmap[u], onCv, lvl);
+            // an alum's games after June 1 of their graduation year still rate their opponents,
+            // but under a separate player, so they never move the alum's own rating
+            if (pl.cv && pl.cfg.grad && gDay >= toDay(pl.cfg.grad + '-06-01')) {
+              const post = getP(pl.key + '#after-graduation', pl.name + ' (after graduation)');
+              post.statsOf = pl; pl = post;
+            }
             accIdx[u] = pl.idx;
             if (!seen.has(pl.idx)) { seen.add(pl.idx); room.push(pl.idx); }
           }
@@ -464,8 +470,9 @@
           tossups.push(rec);
           // Collierville per-event stats
           for (const j of room) {
-            const pl = players[j]; if (!pl.cv) continue;
+            const pl = players[j].statsOf || players[j]; if (!pl.cv) continue;
             const ev = evOf(pl.key, tIdx);
+            if (players[j].statsOf) ev.postGrad = true;
             ev.gpLog.add(g.id); ev.tuh++;
             if (s < NS) ev.subj[s][0]++;
             if (j === win) { if (intr) ev.ic++; else ev.c++; if (s < NS) ev.subj[s][1]++; if (pPos != null) { ev.bSum += pPos; ev.bN++; } }
@@ -628,6 +635,8 @@
         let Ps;
         if (wT + wS > 0) Ps = ((Ts || 0) * wT + (Ss || 0) * wS) / (wT + wS);
         else Ps = Ts != null ? Ts : (Ss != null ? Ss : 0);
+        // alumni: scrims (which may be from after graduation) can raise Power but never lower it
+        if (cfg.grad && Ts != null) Ps = Math.max(Ps, Ts);
         sub.push([rd(Ps), rd(Ts), rd(Ss), rd(mS, 3), rd(nuS, 4), rd(nT, 1), nS]);
       }
       // overall: general-model tournament power blended with overall scrim power
@@ -637,7 +646,8 @@
       if (blendScrim) { S = powerOf(mAll, sigmoid(cal.a + cal.b * logit(clamp(cAllP, 0.002, 0.95))), negRatio * nuAllP); anyS = true; }
       { const nT = hasT ? P.hw[i] : 0, nS = blendScrim ? sc.tuh : 0;
         const wT = hasT ? CFG.blendT * nT / (nT + CFG.relKTo) : 0, wS = blendScrim ? CFG.blendS * nS / (nS + CFG.relKSo) : 0;
-        Pw = wT + wS > 0 ? (T * wT + (blendScrim ? S : 0) * wS) / (wT + wS) : T; }
+        Pw = wT + wS > 0 ? (T * wT + (blendScrim ? S : 0) * wS) / (wT + wS) : T;
+        if (cfg.grad && (hasT || myChunks.length)) Pw = Math.max(Pw, T); }
       // history (tournament power as of each event / season) and per-event power
       const myTos = P.tos.filter((t) => t.room.includes(i));
       const endByT = {};
@@ -692,9 +702,9 @@
         let evP = null;
         if (e.tuh > 0) {
           const PP = evLvl === 'MS' ? MS : HS;
-          if (PP === P) evP = rd(powerAsOf(endByT[tI] != null ? endByT[tI] : 0, tI));
+          if (PP === P && endByT[tI] != null) evP = rd(powerAsOf(endByT[tI], tI));
         }
-        ev.push([tI, [...e.teams].join(' / '), e.gpAll.size, e.gpLog.size, e.tuh, e.c, e.ic, e.inc, e.neg, e.pts, e.bN ? rd(e.bSum / e.bN, 3) : null, evP, e.w, e.l, e.subj, evLvl]);
+        ev.push([tI, [...e.teams].join(' / '), e.gpAll.size, e.gpLog.size, e.tuh, e.c, e.ic, e.inc, e.neg, e.pts, e.bN ? rd(e.bSum / e.bN, 3) : null, evP, e.w, e.l, e.subj, evLvl, e.postGrad ? 1 : 0]);
       }
       // season rows (from the sheet)
       const sea = [];

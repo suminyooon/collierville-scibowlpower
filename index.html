@@ -619,9 +619,9 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     if (!p.ev.length) { $('#p-events').innerHTML = '<tbody><tr><td class="l muted">No isobowl tournament games yet.</td></tr></tbody>'; $('#p-event-notes').innerHTML = ''; return; }
     const row = (e) => {
       const t = tours[e[0]];
-      const [, team, gpAll, gpLog, tuh, c, ic, inc, neg, pts, buzz, evP, w, l, lvl] = e;
+      const [, team, gpAll, gpLog, tuh, c, ic, inc, neg, pts, buzz, evP, w, l, lvl, postGrad] = e;
       const logged = gpLog > 0;
-      const note = !logged ? '<span class="chip">team scores only</span>' : gpLog < gpAll ? `<span class="chip">${gpLog} of ${gpAll} games logged</span>` : '';
+      const note = postGrad ? '<span class="chip">after graduation · not rated</span>' : !logged ? '<span class="chip">team scores only</span>' : gpLog < gpAll ? `<span class="chip">${gpLog} of ${gpAll} games logged</span>` : '';
       return `<tr>
         <td class="l"><b>${esc(t.name)}</b>${lvl === 'MS' ? '<span class="chip">MS</span>' : ''}${t.single ? `<span class="chip">${esc(SUBJ.find((s) => s.k === t.single).n)} only</span>` : ''}<div class="small muted">${fmtDate(t.date)} · ${esc(team)}</div></td>
         <td>${w}–${l}</td>
@@ -646,6 +646,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       '"Early" correct buzzes are interrupts that came before the question finished; those count up to double in Power.'
     ];
     if (p.ev.some((e) => !e[3])) notes.push('Some games only recorded team scores on isobowl, so they show the record but no individual stats.');
+    if (p.ev.some((e) => e[15])) notes.push('Games after June 1 of a player\'s graduation year are listed but don\'t count toward their rating (they still count for their opponents).');
     if (p.ev.some((e) => tours[e[0]].inPerson)) notes.push('In-person tournaments are kept apart from online isobowl stats. Their fields are usually weaker, so the rating judges them against the opponents actually faced there: a big PPG against a light field moves Power less than the same PPG online.');
     $('#p-event-notes').innerHTML = notes.map((t) => `<li>${esc(t)}</li>`).join('');
   }
@@ -1098,7 +1099,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       <h3>Scrims, about 40%</h3>
       <p>Scrim stats (isobowl practice) are converted to the same scale using ${m.calib.cal.n} players across the premier field who have both scrims and tournament games. Power blends tournament and scrim power about 60/40, leaning toward whichever has more data: a player with lots of scrims and few tournaments leans on scrims, and the reverse. Each subject rating blends that subject's tournament and scrim results the same way. Middle-school ratings use tournament games only.</p>
       <h3>Recent games count most</h3>
-      <p>Every tossup and season loses half its weight for each 150 days that came before the player's most recent data. Improvement shows up quickly, while one game doesn't erase a season. Alumni keep the rating from their last games. "Since last season" is the change in tournament power since June 30.</p>
+      <p>Every tossup and season loses half its weight for each 150 days that came before the player's most recent data. Improvement shows up quickly, while one game doesn't erase a season. Alumni keep the rating from their high-school games: anything after June 1 of their graduation year doesn't count for them, and because isobowl scrims can't be dated, an alum's scrims can raise their Power but never lower it. "Since last season" is the change in tournament power since June 30.</p>
       <h3>Past seasons</h3>
       <p>Seasons from the team spreadsheet (2023–24 to 2025–26) count as games against an average field, using Total Points as recorded. They have no subject split, so a player with only spreadsheet data shows the same value in every subject.</p>
       <h3>Small samples</h3>
