@@ -7,6 +7,9 @@ on:
     - cron: "30 21 * * 0"   # 4:30pm EST (Nov-Mar)
     - cron: "30 20 * * 0"   # 4:30pm EDT (Mar-Nov)
   workflow_dispatch: {}     # "Run workflow" button for updates on request
+  push:                     # Claude starts an on-request update by changing this file
+    branches: [main]
+    paths: [".github/refresh"]
 
 permissions:
   contents: write
