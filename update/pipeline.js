@@ -72,7 +72,9 @@
       { id: 'bhavya-d', name: 'Bhavya D', status: 'cur', level: 'HS', accounts: [] },
       { id: 'aatish-s', name: 'Aatish S', status: 'cur', level: 'HS', accounts: [] },
       { id: 'sumir-s', name: 'Sumir S', status: 'cur', level: 'HS', accounts: [] },
-      { id: 'daniel-h', name: 'Daniel H', status: 'cur', level: 'MS', accounts: ['6a04f8d634f3e5cbba3abf03'] },
+      { id: 'raga-s', name: 'Raga S', status: 'cur', level: 'HS', accounts: [] },
+      { id: 'kai-a', name: 'Kai A', status: 'cur', level: 'HS', accounts: [] },
+      { id: 'daniel-h', name: 'Daniel H', status: 'cur', level: 'HS', accounts: ['6a04f8d634f3e5cbba3abf03'] },
       { id: 'shazeb-b', name: 'Shazeb B', status: 'cur', level: 'MS', accounts: ['6a04f88034f3e5cbba3abefc'] },
       { id: 'sumin-y', name: 'Sumin Y', status: 'alum', level: 'HS', accounts: ['69b09b74d81009ff614dfddd'] },
       { id: 'rehan-k', name: 'Rehan K', status: 'alum', level: 'HS', accounts: ['6a30aa58818435dceb211e7d', '69defe831244cc5a8c6b8a8d'] },
@@ -323,6 +325,8 @@
       }
       say('fetched tournaments ' + (++done) + '/' + list.length);
     });
+    // in-person tournaments from scoresheets (converted by update/inperson.js)
+    for (const x of (root.__cvExtraTours || [])) { tours.push(x); say('added in-person ' + x.T.slug + ': ' + x.T.games.length + ' games'); }
     tours.sort((a, b) => (toDay(a.T.dateRange && a.T.dateRange.start) || 0) - (toDay(b.T.dateRange && b.T.dateRange.start) || 0) || a.T.slug.localeCompare(b.T.slug));
 
     // question lengths, for normalizing buzz positions
@@ -347,7 +351,7 @@
     // ------------------------------------------------------------ players
     const canon = {};
     const cfgById = {};
-    for (const p of CFG.players) { cfgById[p.id] = p; for (const a of p.accounts) canon[a] = p.id; }
+    for (const p of CFG.players) { cfgById[p.id] = p; for (const a of p.accounts) canon[a] = p.id; canon['cut:' + p.name] = p.id; }
     const players = []; const byKey = new Map();
     const getP = (key, name) => {
       let r = byKey.get(key);
@@ -477,7 +481,7 @@
       const top = sc.indexOf(Math.max.apply(null, sc));
       const single = tot > 0 && top < NS && sc[top] / tot >= 0.9;
       if (single) for (let k = tossups.length - 1; k >= 0 && tossups[k].T === tIdx; k--) tossups[k].single = true;
-      tourOut.push([T.slug, T.name || tour.meta.name, (T.dateRange && T.dateRange.start || '').slice(0, 10), lvl, logged > 0 ? 1 : 0, buzzKnown > 0 ? 1 : 0, (T.games || []).length, single ? SUBJECTS[top] : '', [...cvTeams]]);
+      tourOut.push([T.slug, T.name || tour.meta.name, (T.dateRange && T.dateRange.start || '').slice(0, 10), lvl, logged > 0 ? 1 : 0, buzzKnown > 0 ? 1 : 0, (T.games || []).length, single ? SUBJECTS[top] : '', [...cvTeams], T.inPerson ? 1 : 0]);
     });
     const mInt = winsWithP.length ? winsWithP.reduce((a, b) => a + b, 0) / winsWithP.length : 1.35;
     for (const t of tossups) if (t.m == null) t.m = mInt;
@@ -713,7 +717,8 @@
       const tot = [0, 0, 0, 0, 0, 0, 0, 0, 0];
       const sst = Array.from({ length: NS }, () => [0, 0, 0]);
       for (const row of ev) {
-        if (row[15] !== cfg.level) continue;
+        // online (isobowl) totals only; in-person events stay separate on the player page
+        if (row[15] !== cfg.level || tourOut[row[0]][9]) continue;
         tot[0] += row[3]; tot[1] += row[4]; tot[2] += row[5]; tot[3] += row[6]; tot[4] += row[7]; tot[5] += row[8]; tot[6] += row[9];
         const e = es[row[0]]; if (e.bN) { tot[7] += e.bSum; tot[8] += e.bN; }
         for (let s = 0; s < NS; s++) for (let q = 0; q < 3; q++) sst[s][q] += row[14][s][q];

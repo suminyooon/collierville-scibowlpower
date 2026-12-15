@@ -1,0 +1,55 @@
+{
+  "tsb": {
+    "name": "Tennessee Science Bowl 2027",
+    "short": "TSB 2027",
+    "date": "2027-02-26",
+    "dateLabel": "Feb 26–27, 2027",
+    "fieldSize": 60,
+    "fieldGrowth": 0.08,
+    "note": "About 60 teams; Farragut One won in 2026 ahead of Collierville One (2nd)."
+  },
+  "updatedNote": "Teams announced December 2026. Plans run from now until winter break; seniors are exempt over the break.",
+  "teams": [
+    {
+      "key": "A", "name": "A Team", "tsb": true, "captain": "charith-n",
+      "members": ["charith-n", "jacob-l", "indhraneel-g", "santhosh-b", "tanav-p"],
+      "note": ""
+    },
+    {
+      "key": "B", "name": "B Team", "tsb": true, "captain": "angeline-c",
+      "members": ["angeline-c", "nithin-b", "sanjeev-b", "jihoon-y", "isaac-h"],
+      "note": "Someone needs to cover chem thoroughly."
+    },
+    {
+      "key": "C", "name": "C Team", "tsb": false, "captain": "tahmeed-s",
+      "members": ["tahmeed-s", "daniel-h", "rebecca-y", "eiman", "nhi-l"],
+      "note": ""
+    }
+  ],
+  "unrated": { "eiman": "Eiman" },
+  "plans": {
+    "indhraneel-g": { "cover": ["math", "ess"], "plan": "You'll unfortunately have to cover the most content. You're studying for AIME, so probably do Tarbuck alongside it, and ML/DSA after break. After TSB, the advanced ESS book that's in the works is the recommendation to prepare for nats." },
+    "jacob-l": { "cover": ["chem"], "plan": "Read through Klein, then the advanced chem book. Learn more stock (especially bio) and focus on USNCO." },
+    "tanav-p": { "cover": ["bio", "chem"], "plan": "Learn gen chem, then go through LS1A, then the Advanced Bio for SB textbook. Around mid-January, start reviewing Campbell again. Scrim every day or every other day: for you, that's the biggest benefit." },
+    "charith-n": { "cover": ["phys", "chem", "math"], "plan": "Covers physics primarily; has AP Chem and AP Calculus knowledge." },
+    "santhosh-b": { "cover": ["bio"], "plan": "Covers bio (coach's read: currently behind Tanav in bio). Took AP Chem, but chem is rough." },
+    "nithin-b": { "cover": ["ess"], "plan": "Start reading Seeds if you want to stay an ESS main. ES review should come from scrimming often (needs more scrim experience). After Seeds, the Advanced ES Book for SB that's in the works." },
+    "jihoon-y": { "cover": ["bio"], "plan": "A contender for the A team next year. Goal: finish Campbell with depth and scrim often. Get really good at bio." },
+    "sanjeev-b": { "cover": [], "plan": "Scrim more and brush up on weak spots." },
+    "isaac-h": { "cover": [], "plan": "Scrim more and brush up on weak spots." },
+    "angeline-c": { "cover": ["ess", "chem"], "plan": "Covers a mix of ESS and chemistry (coach's read: behind Nithin at ESS and can't answer many chem questions yet)." }
+  },
+  "past": [
+    { "year": 2026, "season": "2025-26", "team": "A", "result": "2nd", "rank": 2, "detail": "Top 32 at Nationals", "players": ["sumin-y", "rehan-k", "shreyansh-a", "sai-b", "charith-n"] },
+    { "year": 2026, "season": "2025-26", "team": "B", "result": "Top 8", "rank": 6.5, "players": ["angeline-c", "ishan-a", "santhosh-b", "tahmeed-s", "bethany-c"] },
+    { "year": 2025, "season": "2024-25", "team": "A", "result": "3rd", "rank": 3, "players": ["sumin-y", "rehan-k", "kal-k", "shreyansh-a", "sai-v"] },
+    { "year": 2025, "season": "2024-25", "team": "B", "result": "Missed single elim (outside top 16)", "rank": 24, "players": ["bethany-c", "parthiv-n", "angeline-c", { "id": "sai-b", "estFrom": "2025-26", "factor": 0.8 }] },
+    { "year": 2024, "season": "2023-24", "team": "A", "result": "3rd", "rank": 3, "weight": 0.5, "players": [
+      { "name": "Krish P", "estFrom": "sumin-y", "factor": 1.15, "why": "highest PPG on the team, above Sumin" },
+      "sumin-y", "shreyansh-a",
+      { "name": "Neel M", "estFrom": "shreyansh-a", "factor": 1.15, "why": "3rd-highest PPG, above Shreyansh" },
+      { "name": "Jeeval R", "estFrom": "shreyansh-a", "factor": 0.7, "why": "lowest PPG on the team" }
+    ] },
+    { "year": 2024, "season": "2023-24", "team": "B", "result": "Top 16", "rank": 12.5, "players": ["rehan-k", { "id": "aatish-s", "estFrom": "2024-25", "factor": 0.85 }, "parthiv-n"] }
+  ]
+}

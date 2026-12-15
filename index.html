@@ -187,6 +187,43 @@ select { font: 500 14px var(--font-body); color: var(--ink); background: var(--s
 
 footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
 
+/* teams + rising */
+.slider { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+.slider b { color: var(--ink); min-width: 2.5em; }
+.slider input { accent-color: var(--s1); width: 160px; }
+.teamgrid { display: grid; gap: 20px; }
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.tcard h3 { font: 700 26px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+.tcard h4 { margin: 4px 0 0; font: 600 13px/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+.tcard .team-h { margin: 0; }
+.tcard .ep b { font: 700 34px/1 var(--font-display); }
+.proj { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; }
+.proj-main { display: grid; }
+.proj-main .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); font-weight: 600; }
+.proj-main b { font: 700 36px/1 var(--font-display); }
+.proj-odds { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.proj-odds div { display: grid; font-size: 12px; color: var(--ink-2); }
+.proj-odds b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cov4 div { grid-template-columns: 96px minmax(0, 1fr) 42px minmax(0, 1.3fr); }
+.cov4 .weak > span:first-child { color: var(--down); font-weight: 600; }
+.cov-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnote { margin: 0; color: var(--ink-2); }
+.mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.mem { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.mem-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mem-h .chip { margin-left: 0; }
+.mem-p { margin-left: auto; font-variant-numeric: tabular-nums; }
+.mem-p b { font-size: 16px; }
+.adv { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 4px; }
+.mem details { font-size: 13px; color: var(--ink-2); }
+.mem summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.mem details p { margin: 6px 0 0; }
+.chip.hot { background: rgba(194, 58, 47, 0.14); color: var(--down); }
+.chip.up { background: rgba(11, 122, 30, 0.14); color: var(--up); }
+.chip.cool { background: var(--track); color: var(--ink-3); }
+.spark { display: block; margin-left: auto; }
+@media (max-width: 560px) { .cov4 div { grid-template-columns: 84px minmax(0, 1fr) 40px; } .cov-who { grid-column: 1 / -1; margin-top: -4px; } }
+
 .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; max-width: 260px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
 .tip b { font-weight: 700; }
 .loading { padding: 40px 0; color: var(--ink-2); text-align: center; }
@@ -222,6 +259,8 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     </a>
     <nav class="tabs" aria-label="Sections">
       <a href="#board" data-view="board">Leaderboard</a>
+      <a href="#teams" data-view="teams">Teams</a>
+      <a href="#rising" data-view="rising">Rising</a>
       <a href="#compare" data-view="compare">Compare</a>
       <a href="#builder" data-view="builder">Team builder</a>
       <a href="#how" data-view="how">How Power works</a>
@@ -264,6 +303,39 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     <div class="grid2">
       <div class="panel"><div class="head"><h3>Past seasons · team spreadsheet</h3></div><div class="tablewrap"><table id="p-seasons"></table></div></div>
       <div class="panel"><div class="head"><h3>Scrims · isobowl practice</h3></div><div id="p-scrims"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-teams" hidden>
+    <div class="panel">
+      <div class="head">
+        <div><h2 id="tm-title">Teams</h2><p class="lede" id="tm-lede"></p></div>
+      </div>
+      <div class="controls">
+        <div class="seg" id="tm-mode" role="group" aria-label="Ratings to use">
+          <button type="button" data-m="now">Ratings today</button>
+          <button type="button" data-m="tsb">At TSB, if current growth continues</button>
+        </div>
+        <label class="slider" for="tm-growth">Field improves <b id="tm-growth-v">8%</b> a year<input type="range" id="tm-growth" min="0" max="20" step="1" value="8"></label>
+      </div>
+    </div>
+    <div class="teamgrid" id="tm-teams"></div>
+    <div class="panel">
+      <div class="head"><div><h3>How the TSB projection works</h3><p class="lede small" id="tm-cal-lede"></p></div></div>
+      <div class="grid2">
+        <div class="chart" id="tm-cal-chart"></div>
+        <div class="tablewrap"><table id="tm-cal-table"></table></div>
+      </div>
+      <ul class="notes" id="tm-cal-notes"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-rising" hidden>
+    <div class="podium" id="ri-podium"></div>
+    <div class="panel">
+      <div class="head"><div><h2>Rising</h2><p class="lede">Who is improving fastest right now. Momentum is the change in Power per month, from recent scrims compared with each player's career and from their tournament trend.</p></div></div>
+      <div class="tablewrap"><table id="ri-table"></table></div>
+      <ul class="notes" id="ri-notes"></ul>
     </div>
   </section>
 
@@ -323,7 +395,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
   const symOf = (name) => { const [a, b] = String(name).split(' '); return (a || '?')[0].toUpperCase() + (b ? b[0].toLowerCase() : (a[1] || '').toLowerCase()); };
   const store = { get(k, d) { try { const v = localStorage.getItem('cvpr:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('cvpr:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } } };
 
-  let D = null, HIST = [], byId = {}, tours = [];
+  let D = null, HIST = [], TEAMS = null, byId = {}, tours = [];
   const state = { subj: -1, alum: store.get('alum', false), inactive: store.get('inactive', false) };
 
   // ---------------------------------------------------------------- data
@@ -337,6 +409,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       return;
     }
     try { const r = await fetch('history.json', { cache: 'no-store' }); if (r.ok) HIST = await r.json(); } catch (e) { HIST = []; }
+    try { const r = await fetch('teams.json', { cache: 'no-store' }); if (r.ok) TEAMS = await r.json(); } catch (e) { TEAMS = null; }
     prep();
     $('#loading').hidden = true;
     route();
@@ -345,7 +418,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
   }
 
   function prep() {
-    tours = D.meta.tours.map((t) => ({ slug: t[0], name: t[1].replace(/ - (HS|MS|Open) Division$/, '').replace(/ - HS$/, ''), division: (t[1].match(/ - (.+)$/) || [])[1] || '', date: t[2], level: t[3], logged: !!t[4], buzz: !!t[5], games: t[6], single: t[7], cvTeams: t[8] }));
+    tours = D.meta.tours.map((t) => ({ slug: t[0], name: t[1].replace(/ - (HS|MS|Open) Division$/, '').replace(/ - HS$/, ''), division: (t[1].match(/ - (.+)$/) || [])[1] || '', date: t[2], level: t[3], logged: !!t[4], buzz: !!t[5], games: t[6], single: t[7], cvTeams: t[8], inPerson: !!t[9] }));
     const now = dt(D.meta.updated);
     const seasonStart = new Date(Date.UTC(now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1, 7, 1));
     for (const p of D.players) {
@@ -356,10 +429,11 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       p.thin = totalHeard(p) < 100 && p.scTuh < 300;
       p.eff = SUBJ.map((s, k) => effGamma(p, k));
     }
+    for (const p of D.players) p.mo = momentum(p);
     const cur = currentHS();
     cur.sort((a, b) => b.power - a.power).forEach((p, k) => { p.rank = k + 1; });
-    $('#updated').textContent = 'Science Bowl · updated ' + fmtDate(D.meta.updated) + ' · ' + D.meta.tours.length + ' premier tournaments';
-    $('#foot').innerHTML = 'Data: isobowl premier tournaments and scrims, plus the team spreadsheet (2023–26). Refreshed every Sunday at 7pm Eastern. Last update ' + esc(fmtDate(D.meta.updated)) + '.';
+    $('#updated').textContent = 'Science Bowl · updated ' + fmtDate(D.meta.updated) + ' · ' + tours.filter((t) => !t.inPerson).length + ' online tournaments' + (tours.some((t) => t.inPerson) ? ' + CUT' : '');
+    $('#foot').innerHTML = 'Data: isobowl premier tournaments and scrims, the CUT in-person tournament (Jan 2026), and the team spreadsheet (2023–26). Refreshed every Sunday at 4:30pm Eastern. Last update ' + esc(fmtDate(D.meta.updated)) + '.';
   }
   const currentHS = () => D.players.filter((p) => p.status === 'cur' && p.level === 'HS');
   const crefOf = (p, s) => (p.level === 'MS' ? D.meta.crefMS : D.meta.cref)[s + 1];
@@ -378,11 +452,13 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     const h = (location.hash || '#board').slice(1);
     let view = 'board', arg = null;
     if (h.startsWith('p-') && byId[h.slice(2)]) { view = 'player'; arg = h.slice(2); }
-    else if (['board', 'compare', 'builder', 'how'].includes(h)) view = h;
+    else if (['board', 'teams', 'rising', 'compare', 'builder', 'how'].includes(h)) view = h;
     $$('.view').forEach((v) => { v.hidden = v.id !== 'view-' + view; });
     $$('nav.tabs a').forEach((a) => { if (a.dataset.view === (view === 'player' ? 'board' : view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (view === 'board') renderBoard();
     if (view === 'player') renderPlayer(arg);
+    if (view === 'teams') renderTeams();
+    if (view === 'rising') renderRising();
     if (view === 'compare') renderCompare();
     if (view === 'builder') renderBuilder();
     if (view === 'how') renderHow();
@@ -393,6 +469,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
   function rerenderCharts() {
     if (current.view === 'player') renderPlayerCharts(byId[current.arg]);
     if (current.view === 'compare') renderCompareCharts();
+    if (current.view === 'teams') renderCalChart();
   }
 
   // ---------------------------------------------------------------- leaderboard
@@ -469,7 +546,8 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       '<span class="chip note" style="margin-left:0">few games</span> means under about five games of tournament data and few scrims, so that number can move a lot.'
     ].map((t) => `<li>${t}</li>`).join('');
   }
-  const totalHeard = (p) => p.tot[1] + p.sea.reduce((a, r) => a + (r[3] || 0), 0);
+  const ipHeard = (p) => p.ev.reduce((a, e) => a + (tours[e[0]] && tours[e[0]].inPerson ? e[4] : 0), 0);
+  const totalHeard = (p) => p.tot[1] + ipHeard(p) + p.sea.reduce((a, r) => a + (r[3] || 0), 0);
   const plLink = (p) => `<a class="pl" href="#p-${esc(p.id)}"><span class="sym" aria-hidden="true">${esc(p.sym)}</span><span class="pn">${esc(p.name)}</span></a>`;
   function chips(p) {
     const c = [];
@@ -539,7 +617,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
   }
   function renderEvents(p) {
     if (!p.ev.length) { $('#p-events').innerHTML = '<tbody><tr><td class="l muted">No isobowl tournament games yet.</td></tr></tbody>'; $('#p-event-notes').innerHTML = ''; return; }
-    const rows = p.ev.slice().sort((a, b) => tours[b[0]].date.localeCompare(tours[a[0]].date)).map((e) => {
+    const row = (e) => {
       const t = tours[e[0]];
       const [, team, gpAll, gpLog, tuh, c, ic, inc, neg, pts, buzz, evP, w, l, lvl] = e;
       const logged = gpLog > 0;
@@ -556,13 +634,19 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         <td class="hide-sm">${logged && buzz != null ? '@' + pct(buzz) : '–'}</td>
         <td><b>${evP == null ? '–' : f1(evP)}</b>${note ? '<div>' + note + '</div>' : ''}</td>
       </tr>`;
-    }).join('');
+    };
+    const sorted = p.ev.slice().sort((a, b) => tours[b[0]].date.localeCompare(tours[a[0]].date));
+    const online = sorted.filter((e) => !tours[e[0]].inPerson), ip = sorted.filter((e) => tours[e[0]].inPerson);
+    const sum = (list) => { const t = [0, 0, 0, 0]; for (const e of list) { t[0] += e[3]; t[1] += e[4]; t[2] += e[9]; t[3] += e[8]; } return t; };
+    const subRow = (label, list) => { if (!list.length) return ''; const t = sum(list); return `<tr class="subhead"><td colspan="10">${label}${t[0] ? ` · ${t[0]} games logged, ${t[1]} tossups heard, ${f1(t[2] / t[0])} PPG, ${t[3]} negs` : ''}</td></tr>`; };
+    const rows = subRow('Online · isobowl premier', online) + online.map(row).join('') + subRow('In person', ip) + ip.map(row).join('');
     $('#p-events').innerHTML = `<thead><tr><th class="l">Tournament</th><th>W–L</th><th>Games</th><th>Heard</th><th>Pts</th><th class="hide-sm">PPG</th><th>Correct</th><th>Negs</th><th class="hide-sm">Avg buzz</th><th>Event power</th></tr></thead><tbody>${rows}</tbody>`;
     const notes = [
       'Event power rates that tournament on its own (with a light pull toward average), so small events swing more.',
       '"Early" correct buzzes are interrupts that came before the question finished; those count up to double in Power.'
     ];
     if (p.ev.some((e) => !e[3])) notes.push('Some games only recorded team scores on isobowl, so they show the record but no individual stats.');
+    if (p.ev.some((e) => tours[e[0]].inPerson)) notes.push('In-person tournaments are kept apart from online isobowl stats. Their fields are usually weaker, so the rating judges them against the opponents actually faced there: a big PPG against a light field moves Power less than the same PPG online.');
     $('#p-event-notes').innerHTML = notes.map((t) => `<li>${esc(t)}</li>`).join('');
   }
   function renderSeasons(p) {
@@ -725,6 +809,278 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     return pts;
   }
 
+  // ---------------------------------------------------------------- momentum (Rising)
+  const dayOf = (iso) => Date.parse(iso + 'T12:00:00Z') / DAY;
+  const logit = (p) => Math.log(p / (1 - p));
+  const sigm = (x) => 1 / (1 + Math.exp(-x));
+  // scrim conversion and neg rate -> power, with the same calibration the ratings use
+  function scrimPower(conv, negRate, m) {
+    const c = D.meta.calib, cal = c.cal;
+    const p = sigm(cal.a + cal.b * logit(Math.min(0.95, Math.max(0.002, conv))));
+    return 20 * (4 * (m || D.meta.mbar) * p - 4 * c.negRatio * negRate);
+  }
+  function momentum(p) {
+    const now = dayOf(D.meta.updated);
+    const out = { rT: null, wT: 0, rS: null, wS: 0, recent: null, rate: null };
+    // tournament trend: recency-weighted slope of tournament power over the last ~13 months
+    const pts = p.hist.map((h) => ({ x: dayOf(h[0]), y: h[1] })).filter((q) => now - q.x <= 400);
+    if (pts.length >= 2) {
+      let sw = 0, sx = 0, sy = 0;
+      for (const q of pts) { q.w = Math.pow(2, -(now - q.x) / 180); sw += q.w; sx += q.w * q.x; sy += q.w * q.y; }
+      const mx = sx / sw, my = sy / sw; let sxx = 0, sxy = 0;
+      for (const q of pts) { sxx += q.w * (q.x - mx) ** 2; sxy += q.w * (q.x - mx) * (q.y - my); }
+      const span = Math.max(...pts.map((q) => q.x)) - Math.min(...pts.map((q) => q.x));
+      if (sxx > 1 && span >= 30) { out.rT = sxy / sxx * 30.44; out.wT = Math.min(1, span / 120) * pts.length / (pts.length + 2); out.spanT = span; }
+    }
+    // recent scrim form: scrims since the earliest weekly snapshot in the last ~10 weeks vs the whole career
+    if (p.sc && p.level === 'HS') {
+      const snaps = HIST.filter((h) => h.p[p.id] && h.p[p.id].length >= 6 && now - dayOf(h.d) <= 70);
+      if (snaps.length >= 2) {
+        const a = snaps[0].p[p.id], b = p.sc;
+        const dT = b[1] - a[3], dC = b[2] - a[4], dN = b[4] - a[5];
+        const cConv = b[2] / Math.max(1, b[1]), cNeg = b[4] / Math.max(1, b[1]);
+        if (dT >= 60) {
+          const rConv = (dC + cConv * 60) / (dT + 60), rNeg = (Math.max(0, dN) + cNeg * 60) / (dT + 60);
+          const careerConv = (b[2] + D.meta.calib.convAll * 100) / (b[1] + 100);
+          const gap = scrimPower(rConv, rNeg, p.mc) - scrimPower(careerConv, cNeg, p.mc);
+          out.recent = { since: snaps[0].d, tuh: dT, conv: dC / dT, careerConv: cConv, gap };
+          out.rS = gap / 3; out.wS = dT / (dT + 200);
+        }
+      }
+    }
+    if (out.wT + out.wS > 0) out.rate = ((out.rT || 0) * out.wT + (out.rS || 0) * out.wS) / (out.wT + out.wS);
+    return out;
+  }
+  const monthsToTSB = () => (TEAMS ? Math.max(0, (dayOf(TEAMS.tsb.date) - dayOf(D.meta.updated)) / 30.44) : 2.4);
+  function projectedPower(p) {
+    if (!p.mo || p.mo.rate == null) return p.power;
+    const gain = Math.max(-Math.max(2, p.power * 0.3), Math.min(Math.max(3, p.power * 0.5), p.mo.rate * monthsToTSB() * 0.7));
+    return Math.max(0, p.power + gain);
+  }
+  const moLabel = (r) => (r == null ? ['Not enough data', ''] : r >= 0.6 ? ['Surging', 'hot'] : r >= 0.25 ? ['Rising', 'up'] : r > -0.25 ? ['Steady', ''] : ['Cooling', 'cool']);
+
+  function renderRising() {
+    const list = D.players.filter((p) => p.status === 'cur' && p.level === 'HS').map((p) => ({ p, r: p.mo.rate })).sort((a, b) => (b.r == null ? -99 : b.r) - (a.r == null ? -99 : a.r));
+    const m = monthsToTSB();
+    $('#ri-podium').innerHTML = list.filter((x) => x.r != null).slice(0, 3).map(({ p, r }, k) => `
+      <a class="tile" href="#p-${esc(p.id)}">
+        <span class="tile-top"><span>${k + 1}</span><span>Momentum</span></span>
+        <span class="tile-sym">${esc(p.sym)}</span>
+        <span class="tile-name">${esc(p.name)}</span>
+        <span class="tile-mass"><b>${r >= 0 ? '+' : ''}${f1(r)}</b> / month · ${f1(p.power)} → ${f1(projectedPower(p))}</span>
+      </a>`).join('');
+    const rows = list.map(({ p, r }, k) => {
+      const lab = moLabel(r), rc = p.mo.recent;
+      return `<tr>
+        <td class="l rank">${r == null ? '' : k + 1}</td>
+        <td class="l">${plLink(p)}${lab[1] ? `<span class="chip ${lab[1]}">${lab[0]}</span>` : ''}</td>
+        <td><b>${r == null ? '–' : (r >= 0 ? '+' : '') + f1(r)}</b></td>
+        <td class="hide-xs">${rc ? `${pct(rc.conv)} <span class="muted small">of ${rc.tuh} vs ${pct(rc.careerConv)} career</span>` : '<span class="muted">–</span>'}</td>
+        <td class="hide-sm">${p.mo.rT == null ? '<span class="muted">–</span>' : (p.mo.rT >= 0 ? '+' : '') + f1(p.mo.rT) + ' <span class="muted small">/ mo</span>'}</td>
+        <td class="hide-sm">${spark(p)}</td>
+        <td>${f1(p.power)}</td>
+        <td><b>${f1(projectedPower(p))}</b></td>
+      </tr>`;
+    }).join('');
+    $('#ri-table').innerHTML = `<thead><tr><th class="l">#</th><th class="l">Player</th><th>Momentum / mo</th><th class="hide-xs">Recent scrims</th><th class="hide-sm">Tournament trend</th><th class="hide-sm">History</th><th>Power now</th><th>At TSB</th></tr></thead><tbody>${rows}</tbody>`;
+    const since = (HIST.find((h) => Object.values(h.p).some((v) => v.length >= 6)) || {}).d;
+    $('#ri-notes').innerHTML = [
+      `Recent scrims compare each player's scrim conversion since ${since ? fmtDate(since) : 'the first weekly snapshot'} (up to the last 10 weeks) with their career rate, turned into Power with the same scale as the ratings. It counts once a player has 60+ new scrim tossups.`,
+      'Tournament trend is the slope of tournament power over the last 13 months, weighted toward recent events. It needs at least two events a month apart.',
+      `"At TSB" assumes about 70% of the current momentum holds for the ${f1(m)} months until ${TEAMS ? esc(TEAMS.tsb.dateLabel) : 'TSB'}, capped so one hot streak can't run away.`,
+      'The weekly snapshots started Nov 27, so momentum gets steadier every Sunday. Almost everyone\'s recent scrim rate is above their career rate; part of that may be scrim sets getting easier rather than players getting better, so compare players with each other more than with zero.'
+    ].map((t) => `<li>${t}</li>`).join('');
+  }
+  function spark(p) {
+    const pts = p.hist.map((h) => [dayOf(h[0]), h[1]]);
+    for (const h of HIST) if (h.p[p.id]) pts.push([dayOf(h.d), h.p[p.id][0]]);
+    if (pts.length < 2) return '<span class="muted">–</span>';
+    pts.sort((a, b) => a[0] - b[0]);
+    const W = 96, H = 26, x0 = pts[0][0], x1 = pts[pts.length - 1][0], ys = pts.map((q) => q[1]);
+    const lo = Math.min(0, ...ys), hi = Math.max(1, ...ys);
+    const X = (x) => 2 + (x - x0) / Math.max(1, x1 - x0) * (W - 6), Y = (y) => H - 3 - (y - lo) / (hi - lo) * (H - 6);
+    const d = pts.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('');
+    const l = pts[pts.length - 1];
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--s1)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${X(l[0])}" cy="${Y(l[1])}" r="2.5" fill="var(--s1)"/></svg>`;
+  }
+
+  // ---------------------------------------------------------------- teams + TSB projection
+  const tState = { mode: store.get('tmMode', 'now'), g: store.get('tmGrowth', null) };
+  function virtualPlayer(p, mode) {
+    if (mode !== 'tsb' || !p.mo || p.mo.rate == null) return p;
+    const d = projectedPower(p) - p.power;
+    const v = { ...p, power: p.power + d, sub: p.sub.map((x) => [Math.max(0, x[0] + d)].concat(x.slice(1))) };
+    v.eff = SUBJ.map((s, k) => effGamma(v, k));
+    return v;
+  }
+  function flatPlayer(P, nu) {
+    const v = { sub: SUBJ.map(() => [P, null, null, D.meta.mbar, nu == null ? D.meta.nubar : nu]), level: 'HS' };
+    v.eff = SUBJ.map((s, k) => effGamma(v, k)); return v;
+  }
+  function seasonRow(id, season) { const p = byId[id]; return p && p.sea.find((r) => r[0] === season); }
+  function pastTeamPlayers(entry) {
+    const out = [];
+    for (const it of entry.players) {
+      if (typeof it === 'string') { const r = seasonRow(it, entry.season); if (r) out.push({ name: byId[it].name, P: r[8], nu: r[7] / Math.max(1, r[3]) }); continue; }
+      if (it.estFrom && /^\d{4}-\d{2}$/.test(it.estFrom)) { const r = seasonRow(it.id, it.estFrom); if (r) out.push({ name: byId[it.id].name, P: r[8] * it.factor, est: 'estimated from ' + it.estFrom }); continue; }
+      if (it.estFrom) { const r = seasonRow(it.estFrom, entry.season); if (r) out.push({ name: it.name, P: r[8] * it.factor, est: it.why }); }
+    }
+    return out;
+  }
+  function best4Value(ps) {
+    if (ps.length <= 4) return teamValue(ps).pts;
+    let b = -Infinity;
+    for (let i = 0; i < ps.length; i++) b = Math.max(b, teamValue(ps.filter((_, j) => j !== i)).pts);
+    return b;
+  }
+  function calibration(g) {
+    const pts = TEAMS.past.map((e) => {
+      const pl = pastTeamPlayers(e); const S = best4Value(pl.map((x) => flatPlayer(x.P, x.nu)));
+      return { e, pl, S, adj: S * Math.pow(1 + g, 2027 - e.year), w: e.weight || 1 };
+    });
+    let sw = 0, sx = 0, sy = 0;
+    for (const q of pts) { q.x = Math.log(q.adj); q.y = Math.log(q.e.rank); sw += q.w; sx += q.w * q.x; sy += q.w * q.y; }
+    const mx = sx / sw, my = sy / sw; let sxx = 0, sxy = 0;
+    for (const q of pts) { sxx += q.w * (q.x - mx) ** 2; sxy += q.w * (q.x - mx) * (q.y - my); }
+    let b = sxx > 0 ? sxy / sxx : -1.4; if (!(b < -0.3)) b = -1.4;
+    const a = my - b * mx;
+    let see = 0; for (const q of pts) see += q.w * (q.y - a - b * q.x) ** 2;
+    const sd = Math.max(0.35, Math.sqrt(see / sw));
+    return { pts, a, b, sd };
+  }
+  const normCdf = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  function projectRank(cal, S) {
+    const N = TEAMS.tsb.fieldSize;
+    const c = Math.min(N, Math.max(1, Math.exp(cal.a + cal.b * Math.log(S))));
+    const lo = Math.max(1, c * Math.exp(-cal.sd)), hi = Math.min(N, c * Math.exp(cal.sd));
+    const P = (k) => normCdf((Math.log(k + 0.5) - Math.log(c)) / cal.sd);
+    return { c, lo, hi, win: P(1), top2: P(2), top3: P(3), top8: P(8) };
+  }
+  const placeTxt = (x) => { const r = Math.max(1, Math.round(x)); return ordinal(r); };
+  function lineupFor(players, mustInclude) {
+    const rated = players.filter(Boolean);
+    let best = null;
+    const combos = (arr, k, start, acc, fn) => { if (acc.length === k) { fn(acc); return; } for (let i = start; i < arr.length; i++) { acc.push(arr[i]); combos(arr, k, i + 1, acc, fn); acc.pop(); } };
+    combos(rated, Math.min(4, rated.length), 0, [], (acc) => { if (mustInclude && !acc.includes(mustInclude)) return; const v = teamValue(acc); if (!best || v.pts > best.pts) best = { players: acc.slice(), pts: v.pts, cov: v.cov }; });
+    return best;
+  }
+  function withSubjectBoost(p, s, dP, negFactor) {
+    const v = { ...p, sub: p.sub.map((x, k) => { const y = x.slice(); if (s === k || s === 'all') y[0] = x[0] + dP; if (negFactor != null) y[4] = x[4] * negFactor; return y; }) };
+    if (negFactor != null) { v.sub = v.sub.map((y, k) => { const nu0 = p.sub[k][4], nu1 = y[4]; y[0] = y[0] + 80 * (nu0 - nu1); return y; }); }
+    v.eff = SUBJ.map((ss, k) => effGamma(v, k)); return v;
+  }
+  function advice(p, lineup, team) {
+    const L = lineup.players.includes(p) ? lineup.players : (lineupFor(team.rated, p) || lineup).players;
+    const base = teamValue(L).pts;
+    const gains = SUBJ.map((s, k) => ({ k, g: teamValue(L.map((q) => (q === p ? withSubjectBoost(p, k, 4) : q))).pts - base })).sort((a, b) => b.g - a.g);
+    const negGain = teamValue(L.map((q) => (q === p ? withSubjectBoost(p, -1, 0, 0.5) : q))).pts - base;
+    const items = [];
+    items.push({ g: gains[0].g, t: `Study focus that helps the team most: <b>${SUBJ[gains[0].k].n}</b>${gains[1].g > gains[0].g * 0.7 ? `, then ${SUBJ[gains[1].k].n}` : ''} (+${f1(gains[0].g)} team pts/game per +4 Power there).` });
+    const nu = p.nu || 0;
+    if (nu >= 0.03 && negGain >= 0.4) items.push({ g: negGain, t: `Negs on ${pct(nu)} of tossups heard. Halving that adds about +${f1(negGain)} pts/game: wait for the key word before interrupting.` });
+    if ((p.sc ? p.sc[1] : 0) < 600) items.push({ g: 0.5, t: `Only ${p.sc ? p.sc[1] : 0} scrim tossups on isobowl. More scrims give game reps and make this rating more reliable.` });
+    if (p.mc != null && p.mc < 1.04 && p.nT > 120 && nu < 0.02) items.push({ g: 0.3, t: 'Correct buzzes mostly come at the end of the question. Buzzing earlier when sure counts up to double.' });
+    return { items: items.sort((a, b) => b.g - a.g).slice(0, 3), gains };
+  }
+  function renderTeams() {
+    if (!TEAMS) { $('#tm-teams').innerHTML = '<div class="panel"><p class="empty">Team info could not be loaded. Refresh to try again.</p></div>'; return; }
+    const seg = $('#tm-mode'), sl = $('#tm-growth');
+    if (!seg.dataset.bound) {
+      seg.dataset.bound = '1';
+      seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tState.mode = b.dataset.m; store.set('tmMode', tState.mode); renderTeams(); });
+      sl.addEventListener('input', () => { tState.g = +sl.value / 100; store.set('tmGrowth', tState.g); renderTeams(); });
+    }
+    if (tState.g == null) tState.g = TEAMS.tsb.fieldGrowth;
+    sl.value = Math.round(tState.g * 100); $('#tm-growth-v').textContent = Math.round(tState.g * 100) + '%';
+    $$('#tm-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === tState.mode)));
+    $('#tm-title').textContent = 'Teams for ' + TEAMS.tsb.short;
+    $('#tm-lede').textContent = `A and B represent CHS at the ${TEAMS.tsb.name} (${TEAMS.tsb.dateLabel}, about ${TEAMS.tsb.fieldSize} teams). Strength is expected tossup points per game against a typical premier team, from each team's best four. ${TEAMS.updatedNote}`;
+    const cal = calibration(tState.g);
+    const html = TEAMS.teams.map((tm) => {
+      const raw = tm.members.map((id) => byId[id] ? virtualPlayer(byId[id], tState.mode) : null);
+      const team = { ...tm, rated: raw.filter(Boolean) };
+      const lineup = lineupFor(team.rated);
+      if (!lineup) return '';
+      const pr = projectRank(cal, lineup.pts);
+      const proj = `<div class="proj">
+          <div class="proj-main"><span class="k">${tm.tsb ? 'Projected TSB finish' : 'If entered at TSB'}</span><b>${placeTxt(pr.c)}</b><span class="muted small">likely ${placeTxt(pr.lo)}–${placeTxt(pr.hi)}</span></div>
+          <div class="proj-odds">${[['Win (Nationals spot)', pr.win], ['Top 3', pr.top3], ['Top 8', pr.top8]].map(([n, v]) => `<div><span>${n}</span><b>${pct(v)}</b></div>`).join('')}</div>
+        </div>`;
+      // subject coverage with the leader in each subject
+      const cov = SUBJ.map((s, k) => {
+        const lead = lineup.players.slice().sort((a, b) => b.eff[k].g - a.eff[k].g)[0];
+        const owners = tm.members.filter((id) => TEAMS.plans[id] && TEAMS.plans[id].cover.includes(s.k)).map((id) => byId[id] ? byId[id].name.split(' ')[0] : id);
+        const weak = lineup.cov[k] < 0.36;
+        return `<div class="${weak ? 'weak' : ''}"><span>${s.n}</span><span class="bar"><i style="width:${Math.round(lineup.cov[k] * 100)}%"></i></span><span class="num" style="text-align:right">${pct(lineup.cov[k])}</span><span class="small muted cov-who">best: ${esc(lead.name.split(' ')[0])}${owners.length ? ' · assigned: ' + esc(owners.join(', ')) : ''}</span></div>`;
+      }).join('');
+      // suggested owner for the team's weakest subject: whose improvement there helps most
+      const weakest = SUBJ.map((s, k) => k).filter((k) => k < 5).sort((a, b) => lineup.cov[a] - lineup.cov[b])[0];
+      const ownerGain = lineup.players.map((p) => ({ p, g: teamValue(lineup.players.map((q) => (q === p ? withSubjectBoost(p, weakest, 4) : q))).pts - lineup.pts })).sort((a, b) => b.g - a.g)[0];
+      const rows = tm.members.map((id) => {
+        const p0 = byId[id];
+        if (!p0) return `<div class="mem"><div class="mem-h"><span class="sym" aria-hidden="true">${esc((TEAMS.unrated[id] || id).slice(0, 2))}</span><b>${esc(TEAMS.unrated[id] || id)}</b>${tm.captain === id ? '<span class="chip">Captain</span>' : ''}<span class="mem-p muted small">No isobowl data yet</span></div></div>`;
+        const p = team.rated.find((q) => q.id === id);
+        const adv = advice(p, lineup, team);
+        const plan = TEAMS.plans[id];
+        const top = p.sub.map((x, k) => [x[0], k]).sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => SUBJ[x[1]].n);
+        const inLine = lineup.players.includes(p);
+        return `<div class="mem">
+          <div class="mem-h">${plLink(p0)}${tm.captain === id ? '<span class="chip">Captain</span>' : ''}${inLine ? '' : '<span class="chip">5th</span>'}<span class="mem-p"><b>${f1(p.power)}</b>${tState.mode === 'tsb' && Math.abs(p.power - p0.power) > 0.05 ? ` <span class="muted small">now ${f1(p0.power)}</span>` : ''}</span></div>
+          <div class="small muted">Strongest: ${esc(top.join(', '))}${plan && plan.cover.length ? ' · Covers: ' + plan.cover.map((k) => esc(SUBJ.find((s) => s.k === k).n)).join(', ') : ''}</div>
+          <ul class="adv">${adv.items.map((x) => `<li>${x.t}</li>`).join('')}</ul>
+          ${plan ? `<details><summary>Coach's plan</summary><p>${esc(plan.plan)}</p></details>` : ''}
+        </div>`;
+      }).join('');
+      return `<article class="tcard">
+        <div class="team-h"><div><h3>${esc(tm.name)}</h3><div class="small muted">${tm.tsb ? 'Representing CHS at TSB' : 'Not entered at TSB'} · lineup: ${lineup.players.map((p) => esc(p.name.split(' ')[0])).join(', ')}</div></div><div class="ep"><b>${f1(lineup.pts)}</b><div class="small muted">team strength</div></div></div>
+        ${proj}
+        <h4>Subject coverage <span class="muted small">(chance to take a tossup vs a typical premier team)</span></h4>
+        <div class="cov cov4">${cov}</div>
+        <p class="small tnote">${tm.note ? esc(tm.note) + ' ' : ''}Weakest subject: <b>${SUBJ[weakest].n}</b>. ${ownerGain ? `Best person to build it up: ${esc(ownerGain.p.name)} (+${f1(ownerGain.g)} team pts/game per +4 Power there).` : ''}</p>
+        <h4>Players <span class="muted small">(what to work on, ranked by points it adds to the team)</span></h4>
+        <div class="mems">${rows}</div>
+      </article>`;
+    }).join('');
+    $('#tm-teams').innerHTML = html;
+    // calibration table
+    $('#tm-cal-lede').textContent = `Each past TSB team is rated from its players' spreadsheet seasons, then scaled up by ${Math.round(tState.g * 100)}% a year for how much the field has improved since. A line through those teams and their finishes gives the projection.`;
+    $('#tm-cal-table').innerHTML = `<thead><tr><th class="l">Team</th><th>Strength then</th><th>In 2027 terms</th><th class="l">Finish</th></tr></thead><tbody>${cal.pts.map((q) => `<tr><td class="l"><b>${q.e.year} ${q.e.team}</b><div class="small muted">${q.pl.map((x) => esc(x.name.split(' ')[0]) + (x.est ? '*' : '')).join(', ')}</div></td><td>${f1(q.S)}</td><td>${f1(q.adj)}</td><td class="l">${esc(q.e.result)}${q.e.detail ? `<div class="small muted">${esc(q.e.detail)}</div>` : ''}</td></tr>`).join('')}</tbody>`;
+    $('#tm-cal-notes').innerHTML = [
+      '* Estimated: no stats on file (Krish P, Neel M, Jeeval R from your notes on PPG order), or a season missing. 2024 A counts half in the fit because three of its five are estimated.',
+      'Past teams use spreadsheet seasons; this year\'s teams use current ratings (online tournaments, CUT, and scrims). That difference adds uncertainty, so the "likely" range is wide on purpose.',
+      'Bracket draws and single games swing TSB results a lot: 2025 B rated higher than 2026 B but finished lower. Treat the projection as a rough guide.',
+      'Move the slider to see how the projection changes if the rest of Tennessee improves faster or slower.',
+      'Player suggestions measure how much the team\'s expected points rise if that player gets +4 Power in a subject (about one more tossup a game if every question were that subject). Teammates who already cover a subject make it worth less, so suggestions favor gaps.'
+    ].map((t) => `<li>${esc(t)}</li>`).join('');
+    window.__cal = cal;
+    renderCalChart();
+  }
+  function renderCalChart() {
+    const host = $('#tm-cal-chart'); const cal = window.__cal; if (!host || !cal || !TEAMS) return;
+    const W = Math.max(260, host.clientWidth || 300), H = 240, m = { l: 40, r: 16, t: 12, b: 34 };
+    const xs = cal.pts.map((q) => q.adj);
+    const cur = TEAMS.teams.filter((t) => t.tsb).map((tm) => { const ps = tm.members.map((id) => byId[id] ? virtualPlayer(byId[id], tState.mode) : null).filter(Boolean); const l = lineupFor(ps); return { name: tm.key, S: l ? l.pts : 0 }; });
+    const all = xs.concat(cur.map((c) => c.S));
+    const x0 = Math.min(...all) * 0.85, x1 = Math.max(...all) * 1.1;
+    const N = TEAMS.tsb.fieldSize; const yTicks = [1, 2, 3, 5, 8, 16, 32];
+    const X = (v) => m.l + (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) * (W - m.l - m.r);
+    const Y = (r) => m.t + (Math.log(r) - 0) / (Math.log(40)) * (H - m.t - m.b);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Past TSB finishes by team strength">`;
+    for (const r of yTicks) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(r) + 4}" text-anchor="end">${ordinal(r)}</text>`;
+    const xt = [10, 15, 20, 25, 30, 40, 50].filter((v) => v >= x0 && v <= x1);
+    for (const v of xt) svg += `<text x="${X(v)}" y="${H - 16}" text-anchor="middle">${v}</text>`;
+    svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">Team strength in 2027 terms</text>`;
+    // fitted line and band
+    const line = [], up = [], dn = [];
+    for (let i = 0; i <= 30; i++) { const v = x0 * Math.pow(x1 / x0, i / 30); const c = Math.min(40, Math.max(1, Math.exp(cal.a + cal.b * Math.log(v)))); line.push([X(v), Y(c)]); up.push([X(v), Y(Math.max(1, c * Math.exp(-cal.sd)))]); dn.push([X(v), Y(Math.min(40, c * Math.exp(cal.sd)))]); }
+    svg += `<path d="M${up.map((q) => q.join(',')).join('L')}L${dn.reverse().map((q) => q.join(',')).join('L')}Z" fill="var(--s1-wash)"/>`;
+    svg += `<path d="M${line.map((q) => q.join(',')).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+    for (const q of cal.pts) svg += `<circle cx="${X(q.adj)}" cy="${Y(Math.min(40, q.e.rank))}" r="5" fill="var(--ink-2)" stroke="var(--surface)" stroke-width="2"><title>${q.e.year} ${q.e.team}: ${esc(q.e.result)}</title></circle><text x="${X(q.adj) + 8}" y="${Y(Math.min(40, q.e.rank)) + 4}">${String(q.e.year).slice(2)}${q.e.team}</text>`;
+    for (const c of cur) { const pr = projectRank(cal, c.S); svg += `<circle cx="${X(c.S)}" cy="${Y(pr.c)}" r="6" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/><text class="val" x="${X(c.S) + 9}" y="${Y(pr.c) + 4}">2027 ${c.name}</text>`; }
+    svg += '</svg>';
+    host.innerHTML = `<div class="legend"><span><i class="dot" style="background:var(--ink-2)"></i>Past CHS teams at TSB</span><span><i class="dot" style="background:var(--s2)"></i>2027 projection</span><span><i style="background:var(--s1)"></i>Fit, shaded: likely range</span></div>` + svg;
+  }
+
   // ---------------------------------------------------------------- how it works
   function renderHow() {
     const m = D.meta;
@@ -749,6 +1105,12 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       <p>Everyone starts with the equivalent of about one and a half games at an average level, which keeps one hot or cold tournament from dominating. A <span class="chip note" style="margin-left:0">few games</span> tag marks players whose numbers rest on very little data.</p>
       <h3>Subjects</h3>
       <p>Each subject has its own rating from that subject's tossups, pulled toward the player's overall level when there are only a few. Overall Power uses every tossup together, so it reflects the usual premier mix (Energy is rare, about ${Math.round(m.share[5] * 100)}% of tossups). Overall Power isn't simply the average of the subject ratings.</p>
+      <h3>In-person tournaments</h3>
+      <p>CUT (January 2026, round robin and double elimination) is rated tossup by tossup like an online tournament, but its stats are kept separate on player pages. Its opponents are mostly local teams that never played online. The model rates them from their CUT games against Collierville players, so points scored against a weaker field count for less. Interrupts were recorded but not buzz points, so an early correct buzz gets the average early value.</p>
+      <h3>Teams and the TSB projection</h3>
+      <p>Team strength is the expected tossup points per game of a team's best four against a typical premier team, using everyone's subject ratings, so overlapping specialists add less than complementary ones. The TSB projection compares that with Collierville's own TSB teams in 2024, 2025 and 2026, rated from the spreadsheet seasons and scaled up for how much the rest of the field has improved since (adjustable, 8% a year by default). It is a rough guide: there are only six past teams to learn from.</p>
+      <h3>Rising</h3>
+      <p>Momentum combines how a player's recent scrims (since the weekly snapshots began) compare with their career scrims, and the slope of their tournament power over the last year. It is in Power per month.</p>
       <h3>Team builder</h3>
       <p>The builder tries every four-player combination of the available players and keeps the one with the most expected tossup points against a typical premier team. Players buzzing into the same subject crowd each other out, so the builder values coverage rather than just stacking the top four.</p>
       <h3>Data</h3>
@@ -756,7 +1118,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         <li>isobowl premier tournaments with Collierville players: ${cvT.map((t) => esc(t.name) + ' (' + fmtDate(t.date, { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ')').join(', ')}. Games Collierville players played for other teams under their own isobowl accounts count too.</li>
         <li>The Hawaii Science Bowl Tournament and most ISOBowl Invitational RISE games recorded only team scores, so they show records but don't move individual ratings.</li>
         <li>Percentiles compare tournament power with ${m.field} premier players who heard at least 40 tossups.</li>
-        <li>Refreshed every Sunday at 7pm Eastern from isobowl, and on request. Last update ${esc(fmtDate(m.updated))}.</li>
+        <li>Refreshed every Sunday at 4:30pm Eastern from isobowl, and on request. Last update ${esc(fmtDate(m.updated))}.</li>
       </ul>`;
   }
 
