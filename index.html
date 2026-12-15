@@ -1145,8 +1145,8 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     }).join('');
     $('#tm-teams').innerHTML = html;
     // calibration table
-    $('#tm-cal-lede').textContent = `Each past TSB team gets a strength on the same scale as this year's teams, then is scaled up by ${Math.round(tState.g * 100)}% a year for how much the field has improved since. A line through those teams and their finishes gives the projection.`;
-    $('#tm-cal-table').innerHTML = `<thead><tr><th class="l">Team</th><th>Strength then</th><th>In 2027 terms</th><th class="l">Finish</th></tr></thead><tbody>${cal.pts.map((q) => `<tr><td class="l"><b>${q.e.year} ${q.e.team}</b><div class="small muted">${q.pl.length ? q.pl.map((x) => esc(x.name.split(' ')[0]) + (x.est ? '*' : '')).join(', ') : 'no stats on file'}</div></td><td>${f1(q.S)}</td><td>${f1(q.adj)}</td><td class="l">${esc(q.e.result)}${q.e.detail ? `<div class="small muted">${esc(q.e.detail)}</div>` : ''}</td></tr>`).join('')}</tbody>`;
+    $('#tm-cal-lede').textContent = `Each past TSB team gets a strength on the same scale as this year's teams, then is scaled up by ${Math.round(tState.g * 100)}% a year for how much the field has improved since. "Team strength" compares the teams directly; "Same standing in 2027" is how strong a team would need to be this year to stand where that team stood against its own, weaker field. A line through those and the finishes gives the projection.`;
+    $('#tm-cal-table').innerHTML = `<thead><tr><th class="l">Team</th><th>Team strength</th><th title="How strong a team would need to be this year to stand where this team stood against its own field">Same standing in 2027</th><th class="l">Finish</th></tr></thead><tbody>${cal.pts.map((q) => `<tr><td class="l"><b>${q.e.year} ${q.e.team}</b><div class="small muted">${q.pl.length ? q.pl.map((x) => esc(x.name.split(' ')[0]) + (x.est ? '*' : '')).join(', ') : 'no stats on file'}</div></td><td>${f1(q.S)}</td><td>${f1(q.adj)}</td><td class="l">${esc(q.e.result)}${q.e.detail ? `<div class="small muted">${esc(q.e.detail)}</div>` : ''}</td></tr>`).join('')}</tbody>`;
     $('#tm-cal-notes').innerHTML = [
       '* Estimated: no stats on file (Krish P, Neel M, Jeeval R), or a season missing. 2024 A counts half in the fit because three of its five are estimated, and 2023 A counts a bit less because it has no stats at all.',
       'Past teams use spreadsheet seasons; this year\'s teams use current ratings (online tournaments, CUT, and scrims). That difference adds uncertainty, so the "likely" range is wide on purpose.',
@@ -1171,7 +1171,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     for (const r of yTicks) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(r) + 4}" text-anchor="end">${ordinal(r)}</text>`;
     const xt = [10, 15, 20, 25, 30, 40, 50].filter((v) => v >= x0 && v <= x1);
     for (const v of xt) svg += `<text x="${X(v)}" y="${H - 16}" text-anchor="middle">${v}</text>`;
-    svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">Team strength in 2027 terms</text>`;
+    svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">Strength needed in 2027 for the same standing</text>`;
     // fitted line and band
     const line = [], up = [], dn = [];
     for (let i = 0; i <= 30; i++) { const v = x0 * Math.pow(x1 / x0, i / 30); const c = Math.min(40, Math.max(1, Math.exp(cal.a + cal.b * Math.log(v)))); line.push([X(v), Y(c)]); up.push([X(v), Y(Math.max(1, c * Math.exp(-cal.sd)))]); dn.push([X(v), Y(Math.min(40, c * Math.exp(cal.sd)))]); }
