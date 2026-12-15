@@ -410,6 +410,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     }
     try { const r = await fetch('history.json', { cache: 'no-store' }); if (r.ok) HIST = await r.json(); } catch (e) { HIST = []; }
     try { const r = await fetch('teams.json', { cache: 'no-store' }); if (r.ok) TEAMS = await r.json(); } catch (e) { TEAMS = null; }
+    try { const r = await fetch('subject-order.json', { cache: 'no-store' }); if (r.ok) { SO = await r.json(); delete SO.about; } } catch (e) { SO = null; }
     prep();
     $('#loading').hidden = true;
     route();
@@ -427,8 +428,9 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
       p.teamsNow = [...new Set(p.ev.filter((e) => dt(tours[e[0]].date) >= seasonStart).map((e) => e[1]).join(' / ').split(' / ').filter(Boolean))];
       p.scTuh = p.sc ? p.sc[1] : 0;
       p.thin = totalHeard(p) < 100 && p.scTuh < 300;
-      p.eff = SUBJ.map((s, k) => effGamma(p, k));
     }
+    applySubjectOrder();
+    for (const p of D.players) p.eff = SUBJ.map((s, k) => effGamma(p, k));
     for (const p of D.players) p.mo = momentum(p);
     const cur = currentHS();
     cur.sort((a, b) => b.power - a.power).forEach((p, k) => { p.rank = k + 1; });
@@ -810,6 +812,67 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     return pts;
   }
 
+  // ---------------------------------------------------------------- subject order (hidden adjustment)
+  // Places each listed player-season on the subject scale by its position in subject-order.json,
+  // fitted to the measured subject ratings of the listed players (monotone fit). Current players'
+  // subject ratings blend toward that placement (less when their own subject data is plentiful);
+  // past seasons get a subject profile for the TSB comparison.
+  let SO = null; const PROF = {};
+  const SKEY = { chem: 1, bio: 0, ess: 4, phys: 2, math: 3, energy: 5 };
+  const seasonOfYear = (y) => (y - 1) + '-' + String(y).slice(2);
+  function soEntry(str) {
+    const m = String(str).match(/^(\d{4})\s+(.+)$/); if (!m) return null;
+    const year = +m[1], name = m[2].trim();
+    const p = D.players.find((q) => q.name.toLowerCase() === name.toLowerCase());
+    return { year, name, id: p ? p.id : null, p, key: p ? p.id : 'name:' + name };
+  }
+  function soAnchor(e, s) {
+    const p = e.p; if (!p) return null;
+    const nSub = (p.sub[s][5] || 0) + (p.sub[s][6] || 0);
+    if (e.year === 2027 && p.status !== 'alum') return { v: p.sub[s][0], w: Math.max(0.15, nSub / (nSub + 100)) };
+    if (p.status === 'alum' && e.year === 2026 && nSub > 40) return { v: p.sub[s][0], w: 0.8 * nSub / (nSub + 100) };
+    const r = p.sea.find((x) => x[0] === seasonOfYear(e.year));
+    if (r) return { v: r[8], w: 0.25 };
+    return null;
+  }
+  function applySubjectOrder() {
+    if (!SO) return;
+    for (const [sk, groups] of Object.entries(SO)) {
+      const s = SKEY[sk]; if (s == null || !Array.isArray(groups)) continue;
+      const G = groups.map((g) => g.map(soEntry).filter(Boolean));
+      // weighted mean per position, then pool adjacent violators so values never rise down the list
+      let blocks = [];
+      G.forEach((g, pos) => { let sw = 0, sv = 0; for (const e of g) { const a = soAnchor(e, s); if (a) { sw += a.w; sv += a.w * a.v; } } if (sw > 0) blocks.push({ pos: [pos], w: sw, v: sv / sw }); });
+      for (let i = 1; i < blocks.length; i++) {
+        if (blocks[i].v > blocks[i - 1].v) { const a = blocks[i - 1], b = blocks[i]; blocks.splice(i - 1, 2, { pos: a.pos.concat(b.pos), w: a.w + b.w, v: (a.v * a.w + b.v * b.w) / (a.w + b.w) }); i = Math.max(0, i - 2); }
+      }
+      const at = new Array(G.length).fill(null);
+      for (const b of blocks) for (const q of b.pos) at[q] = b.v;
+      // positions with no measured anchor: interpolate between neighbours, flat at the ends
+      for (let q = 0; q < at.length; q++) if (at[q] == null) {
+        let lo = q - 1; while (lo >= 0 && at[lo] == null) lo--;
+        let hi = q + 1; while (hi < at.length && at[hi] == null) hi++;
+        at[q] = lo >= 0 && hi < at.length ? at[lo] + (at[hi] - at[lo]) * (q - lo) / (hi - lo) : lo >= 0 ? at[lo] * 0.9 : hi < at.length ? at[hi] * 1.1 : null;
+      }
+      // current players keep the listed order: nobody rates above someone listed ahead of them
+      let cap = Infinity;
+      G.forEach((g, q) => {
+        if (at[q] == null) return;
+        let groupMin = Infinity;
+        for (const e of g) {
+          (PROF[e.year] = PROF[e.year] || {})[e.key] = (PROF[e.year][e.key] || {});
+          PROF[e.year][e.key][s] = at[q];
+          if (e.year === 2027 && e.p && e.p.status !== 'alum') {
+            const x = e.p.sub[s], n = (x[5] || 0) + (x[6] || 0), w = n / (n + 300);
+            x[0] = Math.round(Math.min(cap - 0.1, w * x[0] + (1 - w) * at[q]) * 100) / 100;
+            groupMin = Math.min(groupMin, x[0]);
+          }
+        }
+        cap = Math.min(cap, groupMin);
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- momentum (Rising)
   const dayOf = (iso) => Date.parse(iso + 'T12:00:00Z') / DAY;
   const logit = (p) => Math.log(p / (1 - p));
@@ -914,17 +977,21 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     v.eff = SUBJ.map((s, k) => effGamma(v, k));
     return v;
   }
-  function flatPlayer(P, nu) {
-    const v = { sub: SUBJ.map(() => [P, null, null, D.meta.mbar, nu == null ? D.meta.nubar : nu]), level: 'HS' };
+  function flatPlayer(P, nu, prof) {
+    // a season's level P, split across subjects by its profile (scaled so the usual subject mix averages P)
+    let vals = SUBJ.map((x, k) => (prof && prof[k] != null ? prof[k] : P));
+    if (prof) { const share = D.meta.share; const mean = vals.reduce((a, v, k) => a + share[k] * v, 0); if (mean > 0) vals = vals.map((v) => Math.max(0, v * P / mean)); }
+    const v = { sub: vals.map((x) => [x, null, null, D.meta.mbar, nu == null ? D.meta.nubar : nu]), level: 'HS' };
     v.eff = SUBJ.map((s, k) => effGamma(v, k)); return v;
   }
   function seasonRow(id, season) { const p = byId[id]; return p && p.sea.find((r) => r[0] === season); }
   function pastTeamPlayers(entry) {
     const out = [];
     for (const it of entry.players) {
-      if (typeof it === 'string') { const r = seasonRow(it, entry.season); if (r) out.push({ name: byId[it].name, P: r[8], nu: r[7] / Math.max(1, r[3]) }); continue; }
-      if (it.estFrom && /^\d{4}-\d{2}$/.test(it.estFrom)) { const r = seasonRow(it.id, it.estFrom); if (r) out.push({ name: byId[it.id].name, P: r[8] * it.factor, est: 'estimated from ' + it.estFrom }); continue; }
-      if (it.estFrom) { const r = seasonRow(it.estFrom, entry.season); if (r) out.push({ name: it.name, P: r[8] * it.factor, est: it.why }); }
+      const prof = (k) => (PROF[entry.year] || {})[k];
+      if (typeof it === 'string') { const r = seasonRow(it, entry.season); if (r) out.push({ name: byId[it].name, P: r[8], nu: r[7] / Math.max(1, r[3]), prof: prof(it) }); continue; }
+      if (it.estFrom && /^\d{4}-\d{2}$/.test(it.estFrom)) { const r = seasonRow(it.id, it.estFrom); if (r) out.push({ name: byId[it.id].name, P: r[8] * it.factor, est: 'estimated from ' + it.estFrom, prof: prof(it.id) }); continue; }
+      if (it.estFrom) { const r = seasonRow(it.estFrom, entry.season); if (r) out.push({ name: it.name, P: r[8] * it.factor, est: it.why, prof: prof('name:' + it.name) }); }
     }
     return out;
   }
@@ -936,7 +1003,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
   }
   function calibration(g) {
     const pts = TEAMS.past.map((e) => {
-      const pl = pastTeamPlayers(e); const S = best4Value(pl.map((x) => flatPlayer(x.P, x.nu)));
+      const pl = pastTeamPlayers(e); const S = best4Value(pl.map((x) => flatPlayer(x.P, x.nu, x.prof)));
       return { e, pl, S, adj: S * Math.pow(1 + g, 2027 - e.year), w: e.weight || 1 };
     });
     let sw = 0, sx = 0, sy = 0;
