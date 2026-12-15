@@ -870,6 +870,10 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         }
         cap = Math.min(cap, groupMin);
       });
+      // current players left out of a ranked subject can't rate above the top-ranked current player
+      const listed = new Set(G.flat().filter((e) => e.year === 2027 && e.p).map((e) => e.p.id));
+      const top = Math.max(-Infinity, ...[...listed].map((id) => byId[id].sub[s][0]));
+      if (isFinite(top)) for (const p of D.players) if (p.status === 'cur' && p.level === 'HS' && !listed.has(p.id) && p.sub[s][0] > top - 0.1) p.sub[s][0] = Math.round((top - 0.1) * 100) / 100;
     }
   }
 
