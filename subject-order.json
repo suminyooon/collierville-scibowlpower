@@ -1,8 +1,144 @@
 {
   "about": "Relative subject strength by season, strongest first. Players in the same inner list are about equal. Year = TSB year (2026 means the 2025-26 season; 2027 means this season).",
-  "chem": [["2026 Sumin Y", "2027 Jacob L"], ["2026 Rehan K"], ["2024 Krish P"], ["2026 Jacob L"], ["2025 Rehan K", "2023 Krish P"], ["2025 Kal K"]],
-  "bio": [["2026 Rehan K"], ["2027 Tanav P"], ["2027 Jihoon Y", "2027 Santhosh B", "2024 Krish P"], ["2023 Krish P", "2025 Rehan K"], ["2026 Santhosh B"], ["2026 Bethany C"], ["2025 Bethany C"], ["2027 Nhi L"]],
-  "ess": [["2026 Sumin Y"], ["2025 Sumin Y", "2027 Indhraneel G", "2027 Nithin B"], ["2024 Sumin Y"], ["2027 Angeline C"], ["2026 Angeline C"], ["2027 Rebecca Y"], ["2025 Angeline C"]],
-  "phys": [["2027 Charith N"], ["2026 Charith N", "2025 Kal K"], ["2026 Sai B", "2027 Sanjeev B"], ["2026 Shreyansh A", "2027 Isaac H"], ["2025 Sai B"], ["2025 Shreyansh A"]],
-  "math": [["2027 Indhraneel G"], ["2026 Shreyansh A", "2026 Jacob L", "2027 Isaac H"], ["2025 Shreyansh A", "2027 Sanjeev B"], ["2024 Shreyansh A"]]
+  "chem": [
+    [
+      "2026 Sumin Y",
+      "2027 Jacob L"
+    ],
+    [
+      "2026 Rehan K"
+    ],
+    [
+      "2024 Krish P"
+    ],
+    [
+      "2026 Jacob L"
+    ],
+    [
+      "2025 Rehan K",
+      "2023 Krish P"
+    ],
+    [
+      "2025 Kal K"
+    ]
+  ],
+  "bio": [
+    [
+      "2026 Rehan K"
+    ],
+    [
+      "2027 Tanav P"
+    ],
+    [
+      "2027 Jihoon Y",
+      "2027 Santhosh B",
+      "2024 Krish P"
+    ],
+    [
+      "2023 Krish P",
+      "2025 Rehan K"
+    ],
+    [
+      "2026 Santhosh B"
+    ],
+    [
+      "2026 Bethany C"
+    ],
+    [
+      "2025 Bethany C"
+    ],
+    [
+      "2027 Nhi L"
+    ]
+  ],
+  "ess": [
+    [
+      "2026 Sumin Y"
+    ],
+    [
+      "2025 Sumin Y",
+      "2027 Indhraneel G",
+      "2027 Nithin B"
+    ],
+    [
+      "2024 Sumin Y"
+    ],
+    [
+      "2027 Angeline C"
+    ],
+    [
+      "2026 Angeline C"
+    ],
+    [
+      "2027 Rebecca Y"
+    ],
+    [
+      "2025 Angeline C"
+    ]
+  ],
+  "phys": [
+    [
+      "2027 Charith N"
+    ],
+    [
+      "2026 Charith N",
+      "2025 Kal K"
+    ],
+    [
+      "2026 Sai B",
+      "2027 Sanjeev B"
+    ],
+    [
+      "2026 Shreyansh A",
+      "2027 Isaac H"
+    ],
+    [
+      "2025 Sai B"
+    ],
+    [
+      "2025 Shreyansh A"
+    ]
+  ],
+  "math": [
+    [
+      "2027 Indhraneel G"
+    ],
+    [
+      "2026 Shreyansh A",
+      "2026 Jacob L",
+      "2027 Isaac H"
+    ],
+    [
+      "2025 Shreyansh A",
+      "2027 Sanjeev B"
+    ],
+    [
+      "2024 Shreyansh A"
+    ]
+  ],
+  "teams": [
+    [
+      "2026 A"
+    ],
+    [
+      "2027 A",
+      "2023 A"
+    ],
+    [
+      "2025 A"
+    ],
+    [
+      "2024 A",
+      "2027 B"
+    ],
+    [
+      "2026 B"
+    ],
+    [
+      "2024 B"
+    ],
+    [
+      "2025 B"
+    ]
+  ]
 }

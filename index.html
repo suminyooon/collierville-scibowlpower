@@ -1005,11 +1005,36 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     for (let i = 0; i < ps.length; i++) b = Math.max(b, teamValue(ps.filter((_, j) => j !== i)).pts);
     return b;
   }
+  // Team order (hidden): places past and current teams on one strength scale by their listed order,
+  // fitted to the model's team strengths (monotone fit, ties pooled). Teams without stats (2023 A)
+  // take the value of the teams they are listed with.
+  function teamOrderFit() {
+    const model = {};
+    for (const e of TEAMS.past) { const pl = pastTeamPlayers(e); if (pl.length) model[e.year + ' ' + e.team] = { S: best4Value(pl.map((x) => flatPlayer(x.P, x.nu, x.prof))), w: e.weight || 1 }; }
+    for (const tm of TEAMS.teams) { const l = lineupFor(tm.members.map((id) => byId[id]).filter(Boolean)); if (l) model['2027 ' + tm.key] = { S: l.pts, w: 1 }; }
+    const fit = {};
+    const ord = SO && Array.isArray(SO.teams) ? SO.teams : null;
+    if (ord) {
+      let blocks = [];
+      ord.forEach((g, q) => { let sw = 0, sv = 0; for (const k of g) if (model[k]) { sw += model[k].w; sv += model[k].w * model[k].S; } if (sw > 0) blocks.push({ pos: [q], w: sw, v: sv / sw }); });
+      for (let i = 1; i < blocks.length; i++) if (blocks[i].v > blocks[i - 1].v) { const a = blocks[i - 1], b = blocks[i]; blocks.splice(i - 1, 2, { pos: a.pos.concat(b.pos), w: a.w + b.w, v: (a.v * a.w + b.v * b.w) / (a.w + b.w) }); i = Math.max(0, i - 2); }
+      const at = new Array(ord.length).fill(null);
+      for (const b of blocks) for (const q of b.pos) at[q] = b.v;
+      for (let q = 0; q < at.length; q++) if (at[q] == null) { let lo = q - 1; while (lo >= 0 && at[lo] == null) lo--; let hi = q + 1; while (hi < at.length && at[hi] == null) hi++; at[q] = lo >= 0 && hi < at.length ? (at[lo] + at[hi]) / 2 : lo >= 0 ? at[lo] * 0.9 : at[hi] * 1.1; }
+      ord.forEach((g, q) => { for (const k of g) fit[k] = at[q]; });
+    }
+    return { model, fit };
+  }
+  let TOF = null;
+  const teamShift = (key) => (TOF && TOF.fit['2027 ' + key] != null && TOF.model['2027 ' + key] ? TOF.fit['2027 ' + key] - TOF.model['2027 ' + key].S : 0);
   function calibration(g) {
+    TOF = teamOrderFit();
     const pts = TEAMS.past.map((e) => {
-      const pl = pastTeamPlayers(e); const S = best4Value(pl.map((x) => flatPlayer(x.P, x.nu, x.prof)));
-      return { e, pl, S, adj: S * Math.pow(1 + g, 2027 - e.year), w: e.weight || 1 };
-    });
+      const key = e.year + ' ' + e.team;
+      const pl = pastTeamPlayers(e);
+      const S = TOF.fit[key] != null ? TOF.fit[key] : TOF.model[key] ? TOF.model[key].S : null;
+      return S ? { e, pl, S, adj: S * Math.pow(1 + g, 2027 - e.year), w: e.weight || 1 } : null;
+    }).filter(Boolean);
     let sw = 0, sx = 0, sy = 0;
     for (const q of pts) { q.x = Math.log(q.adj); q.y = Math.log(q.e.rank); sw += q.w; sx += q.w * q.x; sy += q.w * q.y; }
     const mx = sx / sw, my = sy / sw; let sxx = 0, sxy = 0;
@@ -1017,7 +1042,9 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     let b = sxx > 0 ? sxy / sxx : -1.4; if (!(b < -0.3)) b = -1.4;
     const a = my - b * mx;
     let see = 0; for (const q of pts) see += q.w * (q.y - a - b * q.x) ** 2;
-    const sd = Math.max(0.35, Math.sqrt(see / sw));
+    // floor on the spread: with few past teams (and strengths partly placed by hand) the fit looks
+    // tighter than TSB really is
+    const sd = Math.max(0.55, Math.sqrt(see / sw));
     return { pts, a, b, sd };
   }
   const normCdf = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
@@ -1068,12 +1095,15 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     $('#tm-title').textContent = 'Teams for ' + TEAMS.tsb.short;
     $('#tm-lede').textContent = `A and B represent CHS at the ${TEAMS.tsb.name} (${TEAMS.tsb.dateLabel}, about ${TEAMS.tsb.fieldSize} teams). Strength is expected tossup points per game against a typical premier team, from each team's best four. ${TEAMS.updatedNote}`;
     const cal = calibration(tState.g);
+    const curAdj = [];
     const html = TEAMS.teams.map((tm) => {
       const raw = tm.members.map((id) => byId[id] ? virtualPlayer(byId[id], tState.mode) : null);
       const team = { ...tm, rated: raw.filter(Boolean) };
       const lineup = lineupFor(team.rated);
       if (!lineup) return '';
-      const pr = projectRank(cal, lineup.pts);
+      const strength = lineup.pts + teamShift(tm.key);
+      curAdj.push({ name: tm.key, S: strength, tsb: tm.tsb });
+      const pr = projectRank(cal, strength);
       const proj = `<div class="proj">
           <div class="proj-main"><span class="k">${tm.tsb ? 'Projected TSB finish' : 'If entered at TSB'}</span><b>${placeTxt(pr.c)}</b><span class="muted small">likely ${placeTxt(pr.lo)}–${placeTxt(pr.hi)}</span></div>
           <div class="proj-odds">${[['Win (Nationals spot)', pr.win], ['Top 3', pr.top3], ['Top 8', pr.top8]].map(([n, v]) => `<div><span>${n}</span><b>${pct(v)}</b></div>`).join('')}</div>
@@ -1104,7 +1134,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         </div>`;
       }).join('');
       return `<article class="tcard">
-        <div class="team-h"><div><h3>${esc(tm.name)}</h3><div class="small muted">${tm.tsb ? 'Representing CHS at TSB' : 'Not entered at TSB'} · lineup: ${lineup.players.map((p) => esc(p.name.split(' ')[0])).join(', ')}</div></div><div class="ep"><b>${f1(lineup.pts)}</b><div class="small muted">team strength</div></div></div>
+        <div class="team-h"><div><h3>${esc(tm.name)}</h3><div class="small muted">${tm.tsb ? 'Representing CHS at TSB' : 'Not entered at TSB'} · lineup: ${lineup.players.map((p) => esc(p.name.split(' ')[0])).join(', ')}</div></div><div class="ep"><b>${f1(strength)}</b><div class="small muted">team strength</div></div></div>
         ${proj}
         <h4>Subject coverage <span class="muted small">(chance to take a tossup vs a typical premier team)</span></h4>
         <div class="cov cov4">${cov}</div>
@@ -1115,23 +1145,23 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     }).join('');
     $('#tm-teams').innerHTML = html;
     // calibration table
-    $('#tm-cal-lede').textContent = `Each past TSB team is rated from its players' spreadsheet seasons, then scaled up by ${Math.round(tState.g * 100)}% a year for how much the field has improved since. A line through those teams and their finishes gives the projection.`;
-    $('#tm-cal-table').innerHTML = `<thead><tr><th class="l">Team</th><th>Strength then</th><th>In 2027 terms</th><th class="l">Finish</th></tr></thead><tbody>${cal.pts.map((q) => `<tr><td class="l"><b>${q.e.year} ${q.e.team}</b><div class="small muted">${q.pl.map((x) => esc(x.name.split(' ')[0]) + (x.est ? '*' : '')).join(', ')}</div></td><td>${f1(q.S)}</td><td>${f1(q.adj)}</td><td class="l">${esc(q.e.result)}${q.e.detail ? `<div class="small muted">${esc(q.e.detail)}</div>` : ''}</td></tr>`).join('')}</tbody>`;
+    $('#tm-cal-lede').textContent = `Each past TSB team gets a strength on the same scale as this year's teams, then is scaled up by ${Math.round(tState.g * 100)}% a year for how much the field has improved since. A line through those teams and their finishes gives the projection.`;
+    $('#tm-cal-table').innerHTML = `<thead><tr><th class="l">Team</th><th>Strength then</th><th>In 2027 terms</th><th class="l">Finish</th></tr></thead><tbody>${cal.pts.map((q) => `<tr><td class="l"><b>${q.e.year} ${q.e.team}</b><div class="small muted">${q.pl.length ? q.pl.map((x) => esc(x.name.split(' ')[0]) + (x.est ? '*' : '')).join(', ') : 'no stats on file'}</div></td><td>${f1(q.S)}</td><td>${f1(q.adj)}</td><td class="l">${esc(q.e.result)}${q.e.detail ? `<div class="small muted">${esc(q.e.detail)}</div>` : ''}</td></tr>`).join('')}</tbody>`;
     $('#tm-cal-notes').innerHTML = [
-      '* Estimated: no stats on file (Krish P, Neel M, Jeeval R from your notes on PPG order), or a season missing. 2024 A counts half in the fit because three of its five are estimated.',
+      '* Estimated: no stats on file (Krish P, Neel M, Jeeval R), or a season missing. 2024 A counts half in the fit because three of its five are estimated, and 2023 A counts a bit less because it has no stats at all.',
       'Past teams use spreadsheet seasons; this year\'s teams use current ratings (online tournaments, CUT, and scrims). That difference adds uncertainty, so the "likely" range is wide on purpose.',
       'Bracket draws and single games swing TSB results a lot: 2025 B rated higher than 2026 B but finished lower. Treat the projection as a rough guide.',
       'Move the slider to see how the projection changes if the rest of Tennessee improves faster or slower.',
       'Player suggestions measure how much the team\'s expected points rise if that player gets +4 Power in a subject (about one more tossup a game if every question were that subject). Teammates who already cover a subject make it worth less, so suggestions favor gaps.'
     ].map((t) => `<li>${esc(t)}</li>`).join('');
-    window.__cal = cal;
+    window.__cal = cal; window.__curAdj = curAdj;
     renderCalChart();
   }
   function renderCalChart() {
     const host = $('#tm-cal-chart'); const cal = window.__cal; if (!host || !cal || !TEAMS) return;
     const W = Math.max(260, host.clientWidth || 300), H = 240, m = { l: 40, r: 16, t: 12, b: 34 };
     const xs = cal.pts.map((q) => q.adj);
-    const cur = TEAMS.teams.filter((t) => t.tsb).map((tm) => { const ps = tm.members.map((id) => byId[id] ? virtualPlayer(byId[id], tState.mode) : null).filter(Boolean); const l = lineupFor(ps); return { name: tm.key, S: l ? l.pts : 0 }; });
+    const cur = (window.__curAdj || []).filter((c) => c.tsb);
     const all = xs.concat(cur.map((c) => c.S));
     const x0 = Math.min(...all) * 0.85, x1 = Math.max(...all) * 1.1;
     const N = TEAMS.tsb.fieldSize; const yTicks = [1, 2, 3, 5, 8, 16, 32];
