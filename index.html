@@ -978,9 +978,9 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     return v;
   }
   function flatPlayer(P, nu, prof) {
-    // a season's level P, split across subjects by its profile (scaled so the usual subject mix averages P)
-    let vals = SUBJ.map((x, k) => (prof && prof[k] != null ? prof[k] : P));
-    if (prof) { const share = D.meta.share; const mean = vals.reduce((a, v, k) => a + share[k] * v, 0); if (mean > 0) vals = vals.map((v) => Math.max(0, v * P / mean)); }
+    // a past season: listed subjects take their place on the shared subject scale (so cross-year
+    // comparisons hold), other subjects the season's overall level P
+    const vals = SUBJ.map((x, k) => Math.max(0, prof && prof[k] != null ? prof[k] : P));
     const v = { sub: vals.map((x) => [x, null, null, D.meta.mbar, nu == null ? D.meta.nubar : nu]), level: 'HS' };
     v.eff = SUBJ.map((s, k) => effGamma(v, k)); return v;
   }
@@ -1076,7 +1076,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         </div>`;
       // subject coverage with the leader in each subject
       const cov = SUBJ.map((s, k) => {
-        const lead = lineup.players.slice().sort((a, b) => b.eff[k].g - a.eff[k].g)[0];
+        const lead = team.rated.slice().sort((a, b) => b.sub[k][0] - a.sub[k][0])[0];
         const owners = tm.members.filter((id) => TEAMS.plans[id] && TEAMS.plans[id].cover.includes(s.k)).map((id) => byId[id] ? byId[id].name.split(' ')[0] : id);
         const weak = lineup.cov[k] < 0.36;
         return `<div class="${weak ? 'weak' : ''}"><span>${s.n}</span><span class="bar"><i style="width:${Math.round(lineup.cov[k] * 100)}%"></i></span><span class="num" style="text-align:right">${pct(lineup.cov[k])}</span><span class="small muted cov-who">best: ${esc(lead.name.split(' ')[0])}${owners.length ? ' · assigned: ' + esc(owners.join(', ')) : ''}</span></div>`;
