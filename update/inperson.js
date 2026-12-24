@@ -57,7 +57,8 @@ function convert(src) {
 // ([correct, negs, heard]). Each game is rebuilt as tossups that reproduce those totals exactly.
 // The rating model reads only who was on the floor, who won and who negged, so this rates the
 // same as the real tossups would, minus buzz order. Part-time players of a side take turns in
-// consecutive runs, so a side keeps its usual number of seats.
+// consecutive runs, so a side keeps its usual number of seats. A player's optional pos[subject]
+// lists where their correct buzzes came (share of the question read); wins take those positions.
 const slugify = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function convertCounts(src) {
   const playerMap = {}, teams = [], seenTeam = {}, games = [], logs = [];
@@ -84,6 +85,15 @@ function convertCounts(src) {
         }
       }
       const winner = new Array(N).fill(null), extra = [];
+      // where each win's buzz came (share of the question read), when the source tagged it
+      const frac = {};
+      for (const p of has) {
+        const pos = p.pos && p.pos[c]; const w = p.cat[c][0];
+        if (!pos || !pos.length || !w) continue;
+        frac[p.key] = Array.from({ length: w }, (_, k) => (pos.length >= w ? pos[Math.floor((k + 0.5) * pos.length / w)] : pos[k % pos.length]));
+      }
+      const used = {};
+      const nextFrac = (u) => { const f = frac[u]; if (!f) return null; const k = used[u] = (used[u] || 0) + 1; return f[k - 1]; };
       for (const p of has.filter((q) => q.cat[c][0] > 0).sort((x, y) => x.cat[c][2] - y.cat[c][2])) {
         let w = p.cat[c][0];
         for (let k = 0; k < N && w > 0; k++) if (winner[k] == null && present[k].has(p.key)) { winner[k] = p.key; w--; }
@@ -97,7 +107,10 @@ function convertCounts(src) {
       }
       const push = (room, win, ng) => {
         const attempts = ng.map((u) => ({ userId: u, teamId: side[g.players.findIndex((p) => p.key === u)] ? 'b' : 'a', outcome: 'interruptIncorrect', points: -4, buzzPosition: null }));
-        if (win) attempts.push({ userId: win, teamId: side[g.players.findIndex((p) => p.key === win)] ? 'b' : 'a', outcome: 'correct', points: 4, buzzPosition: null });
+        if (win) {
+          const f = nextFrac(win);
+          attempts.push({ userId: win, teamId: side[g.players.findIndex((p) => p.key === win)] ? 'b' : 'a', outcome: f != null && f < 0.999 ? 'interruptCorrect' : 'correct', points: 4, buzzPosition: null, buzzFrac: f });
+        }
         scorelog.push({ questionNumber: ++qn, subject: c, activePlayers: { a: ids[0].filter((u) => room.has(u)), b: ids[1].filter((u) => room.has(u)) }, slots: [{ role: 'tossup', questionId: null }], results: [{ playedAs: 'tossup', skipped: false, attempts }] });
       };
       for (let k = 0; k < N; k++) push(present[k], winner[k], negs[k]);

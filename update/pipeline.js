@@ -407,7 +407,7 @@
       const logBy = {}; for (const l of tour.logs) logBy[l.gameId] = l.scorelog;
       const pmap = T.playerMap || {};
       const cvTeams = new Set();
-      const wf = T.weight || 1, cel = !T.countBased; // count-based games have no buzz order or interrupts
+      const wf = T.weight || 1, cel = !T.countBased; // count-based games: no buzz order unless tagged
       let logged = 0, buzzKnown = 0;
       const first = tours.length; // placeholder to keep linter calm
       void first;
@@ -472,7 +472,8 @@
             if (a.outcome === 'correct' || a.outcome === 'interruptCorrect') {
               if (win < 0) {
                 win = idx; intr = a.outcome === 'interruptCorrect';
-                if (typeof a.buzzPosition === 'number' && qlen) pPos = clamp(a.buzzPosition / qlen, 0, 1);
+                if (typeof a.buzzFrac === 'number') pPos = clamp(a.buzzFrac, 0, 1);
+                else if (typeof a.buzzPosition === 'number' && qlen) pPos = clamp(a.buzzPosition / qlen, 0, 1);
                 else if (a.buzzPosition === 'end') pPos = 1;
                 if (pPos != null) { mult = 1 + CFG.celerityC * (1 - pPos); buzzKnown++; if (intr) winsWithP.push(mult); }
                 else mult = intr ? null : 1;
@@ -480,7 +481,9 @@
             } else if (a.outcome === 'interruptIncorrect') { if (!negs.includes(idx)) negs.push(idx); }
             else if (a.outcome === 'incorrect') { if (!incs.includes(idx)) incs.push(idx); }
           }
-          const rec = { T: tIdx, d: gDay, s, single: false, lvl, room, win, m: cel ? mult : 1, p: pPos, intr, negs, incs, game: g.id, wf, cel };
+          // count-based games only count toward celerity where the buzz point was tagged
+          const celT = cel || pPos != null;
+          const rec = { T: tIdx, d: gDay, s, single: false, lvl, room, win, m: celT ? mult : 1, p: pPos, intr, negs, incs, game: g.id, wf, cel: celT };
           tossups.push(rec);
           // Collierville per-event stats
           for (const j of room) {
