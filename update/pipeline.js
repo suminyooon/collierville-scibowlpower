@@ -783,7 +783,7 @@
     }
 
     const meta = {
-      v: CFG.version, updated: new Date().toISOString().slice(0, 10), generated: new Date().toISOString(),
+      v: CFG.version, updated: new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10), generated: new Date().toISOString(), // date in US Central time
       subj: SUBJECTS, share: HS.share.map((x) => rd(x, 4)), shareMS: MS.share.map((x) => rd(x, 4)),
       cref: [rd(HS.gen.cref, 3)].concat(HS.subj.map((x) => rd(x.cref, 3))),
       crefMS: [rd(MS.gen.cref, 3)].concat(MS.subj.map((x) => rd(x.cref, 3))),
