@@ -10,7 +10,7 @@ const BASE = 'https://isobowl.com';
 globalThis.__cvFetch = globalThis.__cvFetch || (async (url) => {
   for (let a = 0; a < 4; a++) {
     try {
-      const r = await fetch(BASE + url, { headers: { accept: 'application/json', 'user-agent': 'collierville-power-rankings (weekly GitHub Action)' } });
+      const r = await fetch(BASE + url, { headers: { accept: 'application/json', 'user-agent': 'science-bowl-power-rankings (weekly GitHub Action)' } });
       if (r.ok) return await r.json();
       if (r.status === 404) return null;
     } catch (e) { /* retry */ }
@@ -19,6 +19,10 @@ globalThis.__cvFetch = globalThis.__cvFetch || (async (url) => {
   return null;
 });
 globalThis.__cv = { status: '', log: [] };
+// optional per-site settings (roster, team-name pattern) and saved scrim totals
+const readJSON = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')); } catch (e) { return null; } };
+globalThis.__cvConfig = readJSON('config.json');
+globalThis.__cvFrozenScrims = readJSON('scrims-frozen.json');
 globalThis.__cvExtraTours = require('./inperson.js').load();
 
 const api = require('./pipeline.js');
@@ -42,5 +46,5 @@ const api = require('./pipeline.js');
   fs.writeFileSync(histPath, JSON.stringify(hist));
   const top = out.players.filter((p) => p.status === 'cur' && p.level === 'HS').sort((a, b) => b.power - a.power).slice(0, 5);
   console.log('Top 5:', top.map((p) => p.name + ' ' + p.power).join(', '));
-  if (out.meta.unmapped.length) console.log('New accounts on Collierville teams (not in the roster yet):', out.meta.unmapped.join('; '));
+  if (out.meta.unmapped.length) console.log('New accounts on ' + out.meta.school + ' teams (not in the roster yet):', out.meta.unmapped.join('; '));
 })().catch((e) => { console.error(e); process.exit(1); });

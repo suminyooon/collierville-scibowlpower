@@ -53,6 +53,66 @@ function convert(src) {
   return { meta: { slug: src.slug, name: src.name, gameCount: games.length }, T, logs };
 }
 
+// Count-format games (format: 'counts'): only per-player, per-subject totals are known
+// ([correct, negs, heard]). Each game is rebuilt as tossups that reproduce those totals exactly.
+// The rating model reads only who was on the floor, who won and who negged, so this rates the
+// same as the real tossups would, minus buzz order. Part-time players of a side take turns in
+// consecutive runs, so a side keeps its usual number of seats.
+const slugify = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function convertCounts(src) {
+  const playerMap = {}, teams = [], seenTeam = {}, games = [], logs = [];
+  const tid = (name) => { const id = src.slug + '-' + slugify(name); if (!seenTeam[id]) { seenTeam[id] = 1; teams.push({ id, name }); } return id; };
+  const dates = src.games.map((g) => g.date || src.date).sort();
+  for (const g of src.games) {
+    const side = g.players.map((p) => p.team);
+    const ids = [[], []];
+    g.players.forEach((p) => { playerMap[p.key] = p.name; ids[p.team].push(p.key); });
+    const scorelog = []; let qn = 0;
+    const cats = [...new Set(g.players.flatMap((p) => Object.keys(p.cat)))].sort();
+    for (const c of cats) {
+      const has = g.players.filter((p) => p.cat[c] && p.cat[c][2] > 0);
+      if (!has.length) continue;
+      const N = Math.max(...has.map((p) => p.cat[c][2]));
+      const present = Array.from({ length: N }, () => new Set());
+      for (const sd of [0, 1]) {
+        let off = 0;
+        for (const p of has.filter((q) => q.team === sd).sort((x, y) => y.cat[c][2] - x.cat[c][2])) {
+          const h = p.cat[c][2];
+          if (h >= N) { present.forEach((st) => st.add(p.key)); continue; }
+          for (let k = 0; k < h; k++) present[(off + k) % N].add(p.key);
+          off = (off + h) % N;
+        }
+      }
+      const winner = new Array(N).fill(null), extra = [];
+      for (const p of has.filter((q) => q.cat[c][0] > 0).sort((x, y) => x.cat[c][2] - y.cat[c][2])) {
+        let w = p.cat[c][0];
+        for (let k = 0; k < N && w > 0; k++) if (winner[k] == null && present[k].has(p.key)) { winner[k] = p.key; w--; }
+        while (w-- > 0) extra.push(p.key);
+      }
+      const negs = Array.from({ length: N }, () => []);
+      for (const p of has) {
+        const n = p.cat[c][1]; if (!n) continue;
+        const open = []; for (let k = 0; k < N; k++) if (present[k].has(p.key) && winner[k] !== p.key) open.push(k);
+        for (let j = 0; j < Math.min(n, open.length); j++) negs[open[Math.floor((j + 0.5) * open.length / Math.min(n, open.length))]].push(p.key);
+      }
+      const push = (room, win, ng) => {
+        const attempts = ng.map((u) => ({ userId: u, teamId: side[g.players.findIndex((p) => p.key === u)] ? 'b' : 'a', outcome: 'interruptIncorrect', points: -4, buzzPosition: null }));
+        if (win) attempts.push({ userId: win, teamId: side[g.players.findIndex((p) => p.key === win)] ? 'b' : 'a', outcome: 'correct', points: 4, buzzPosition: null });
+        scorelog.push({ questionNumber: ++qn, subject: c, activePlayers: { a: ids[0].filter((u) => room.has(u)), b: ids[1].filter((u) => room.has(u)) }, slots: [{ role: 'tossup', questionId: null }], results: [{ playedAs: 'tossup', skipped: false, attempts }] });
+      };
+      for (let k = 0; k < N; k++) push(present[k], winner[k], negs[k]);
+      for (const u of extra) push(new Set(ids[0].concat(ids[1])), u, []); // counts that don't fit the seats
+    }
+    const id = src.slug + '-' + slugify(g.id || g.round);
+    const sc = g.teams.map((t) => (typeof t.score === 'number' ? t.score : null));
+    games.push({ id, roundId: g.round, label: g.label || null, teamAId: tid(g.teams[0].name), teamBId: tid(g.teams[1].name), userIdsA: ids[0], userIdsB: ids[1], finalScore: sc[0] != null && sc[1] != null ? { a: sc[0], b: sc[1] } : {}, sourceMatchSyncedAt: (g.date || src.date) + 'T15:00:00.000Z', forfeitSide: null });
+    logs.push({ gameId: id, scorelog });
+  }
+  const T = { _id: null, slug: src.slug, name: src.name, level: 'high_school', inPerson: !!src.inPerson, practice: !!src.practice, weight: src.weight || 1, countBased: true,
+    dateRange: { start: dates[0] + 'T00:00:00.000Z', end: dates[dates.length - 1] + 'T23:00:00.000Z' }, teams, playerMap, games };
+  return { meta: { slug: src.slug, name: src.name, gameCount: games.length }, T, logs };
+}
+
 function load(dir) {
   dir = dir || path.join(__dirname, 'inperson');
   if (!fs.existsSync(dir)) return [];
@@ -60,9 +120,9 @@ function load(dir) {
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     const src = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     // several files (round robin, double elimination) can share one tournament slug
-    if (bySlug[src.slug]) { bySlug[src.slug].games.push(...src.games); Object.assign(bySlug[src.slug].roster, src.roster); }
-    else bySlug[src.slug] = { ...src, games: src.games.slice(), roster: { ...src.roster } };
+    if (bySlug[src.slug]) { bySlug[src.slug].games.push(...src.games); Object.assign(bySlug[src.slug].roster || {}, src.roster || {}); }
+    else bySlug[src.slug] = { ...src, games: src.games.slice(), roster: { ...(src.roster || {}) } };
   }
-  return Object.values(bySlug).map(convert);
+  return Object.values(bySlug).map((src) => (src.format === 'counts' ? convertCounts(src) : convert(src)));
 }
-module.exports = { load, convert };
+module.exports = { load, convert, convertCounts };

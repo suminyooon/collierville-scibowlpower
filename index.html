@@ -550,7 +550,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
     $('#board-table').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
     $('#board-notes').innerHTML = [
       'Tournament power comes from every tossup in isobowl premier tournaments plus past seasons from the team spreadsheet; recent games count most.',
-      'Scrim power converts isobowl practice stats to the same scale. Power blends the two about 60/40, leaning on whichever has more data.',
+      'Scrim power converts isobowl practice stats to the same scale. Power blends the two about 60/40, leaning on whichever has more data.' + (D.meta.scrimAsOf ? ' isobowl stopped publishing scrim stats in December, so scrims are as of ' + fmtDate(D.meta.scrimAsOf) + '.' : ''),
       '<span class="chip note" style="margin-left:0">few games</span> means under about five games of tournament data and few scrims, so that number can move a lot.'
     ].map((t) => `<li>${t}</li>`).join('');
   }
@@ -681,7 +681,7 @@ footer { color: var(--ink-3); font-size: 12px; padding-block: 0 32px; }
         <thead><tr><th class="l">Subject</th><th>Heard</th><th>Correct</th><th>Conv.</th><th>Negs</th></tr></thead>
         <tbody>${SUBJ.map((s, k) => `<tr><td class="l">${s.n}</td><td>${subj[k][0]}</td><td>${subj[k][1]}</td><td>${subj[k][0] ? pct(subj[k][1] / subj[k][0]) : '–'}</td><td>${subj[k][2]}</td></tr>`).join('')}</tbody>
       </table></div>
-      <p class="small muted" style="margin:8px 0 0">${modes[0]} casual, ${modes[1]} free-for-all${modes[2] ? ', ' + modes[2] + ' tournament-style' : ''}.${p.level === 'MS' ? ' Middle-school ratings use tournament games only.' : ''}</p>`;
+      <p class="small muted" style="margin:8px 0 0">${modes[0]} casual, ${modes[1]} free-for-all${modes[2] ? ', ' + modes[2] + ' tournament-style' : ''}.${p.level === 'MS' ? ' Middle-school ratings use tournament games only.' : ''}${D.meta.scrimAsOf ? ' As of ' + fmtDate(D.meta.scrimAsOf) + ': isobowl no longer publishes scrim stats.' : ''}</p>`;
   }
 
   // ---------------------------------------------------------------- compare

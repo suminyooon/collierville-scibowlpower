@@ -43,6 +43,7 @@
     maxIter: 3000, tol: 1e-8,
     inactiveDays: 450,
     teamPattern: /collierville/i,
+    schoolName: 'Collierville',
     seasonDates: { '2023-24': '2024-01-15', '2024-25': '2025-01-15', '2025-26': '2026-01-15' },
     // Collierville roster. accounts = isobowl account ids; sheet rows match on name.
     players: [
@@ -112,6 +113,13 @@
       }
     }
   };
+
+  // Another school's site sets root.__cvConfig (update/config.json) before loading this file.
+  const OVR = root.__cvConfig;
+  if (OVR) {
+    for (const [k, v] of Object.entries(OVR)) if (k !== 'teamPattern' && k !== 'about') CFG[k] = v;
+    if (OVR.teamPattern) CFG.teamPattern = new RegExp(OVR.teamPattern, 'i');
+  }
 
   // ---------------------------------------------------------------- utilities
   const DAY = 86400000;
@@ -192,7 +200,7 @@
     let W = 0;
     const oth = [], wts = [];
     for (const t of tos) {
-      const w = wfn(t.d); wts.push(w);
+      const w = wfn(t.d, t); wts.push(w);
       if (t.win === i) W += w;
       let S = g0[t.T];
       for (const j of t.room) if (j !== i) S += g[j];
@@ -224,7 +232,7 @@
     const last = new Float64Array(np).fill(-1e9), active = new Uint8Array(np);
     for (const t of tos) for (const j of t.room) { active[j] = 1; if (t.d > last[j]) last[j] = t.d; }
     for (const c of chunks) { active[c.i] = 1; if (c.d > last[c.i]) last[c.i] = c.d; }
-    for (const t of tos) t.rw = t.room.map((j) => halfW(last[j] - t.d));
+    for (const t of tos) t.rw = t.room.map((j) => halfW(last[j] - t.d) * (t.wf || 1));
     for (const c of chunks) c.w = halfW(last[c.i] - c.d);
 
     const rawGen = new Float64Array(np), rawS = Array.from({ length: NS }, () => new Float64Array(np));
@@ -253,7 +261,7 @@
     for (const t of tos) {
       for (let k = 0; k < t.room.length; k++) { const j = t.room[k], w = t.rw[k]; hw[j] += w; heardTot++; if (t.s < NS) hwS[t.s][j] += w; }
       for (const j of t.negs) { const k = t.room.indexOf(j); const w = k >= 0 ? t.rw[k] : 1; nw[j] += w; negTot++; if (t.s < NS) nwS[t.s][j] += w; }
-      if (t.win >= 0) {
+      if (t.win >= 0 && t.cel !== false) {
         const k = t.room.indexOf(t.win); const w = k >= 0 ? t.rw[k] : 1;
         mSum += t.m; mN++; wm[t.win] += w * t.m; ww[t.win] += w;
         if (t.s < NS) { wmS[t.s][t.win] += w * t.m; wwS[t.s][t.win] += w; }
@@ -351,7 +359,11 @@
     // ------------------------------------------------------------ players
     const canon = {};
     const cfgById = {};
-    for (const p of CFG.players) { cfgById[p.id] = p; for (const a of p.accounts) canon[a] = p.id; canon['cut:' + p.name] = p.id; }
+    for (const p of CFG.players) {
+      cfgById[p.id] = p; for (const a of p.accounts) canon[a] = p.id;
+      canon['cut:' + p.name] = p.id; canon['name:' + p.name] = p.id;
+      for (const a of p.aliases || []) canon['name:' + a] = p.id;
+    }
     const players = []; const byKey = new Map();
     const getP = (key, name) => {
       let r = byKey.get(key);
@@ -394,6 +406,7 @@
       const logBy = {}; for (const l of tour.logs) logBy[l.gameId] = l.scorelog;
       const pmap = T.playerMap || {};
       const cvTeams = new Set();
+      const wf = T.weight || 1, cel = !T.countBased; // count-based games have no buzz order or interrupts
       let logged = 0, buzzKnown = 0;
       const first = tours.length; // placeholder to keep linter calm
       void first;
@@ -466,7 +479,7 @@
             } else if (a.outcome === 'interruptIncorrect') { if (!negs.includes(idx)) negs.push(idx); }
             else if (a.outcome === 'incorrect') { if (!incs.includes(idx)) incs.push(idx); }
           }
-          const rec = { T: tIdx, d: gDay, s, single: false, lvl, room, win, m: mult, p: pPos, intr, negs, incs, game: g.id };
+          const rec = { T: tIdx, d: gDay, s, single: false, lvl, room, win, m: cel ? mult : 1, p: pPos, intr, negs, incs, game: g.id, wf, cel };
           tossups.push(rec);
           // Collierville per-event stats
           for (const j of room) {
@@ -488,7 +501,7 @@
       const top = sc.indexOf(Math.max.apply(null, sc));
       const single = tot > 0 && top < NS && sc[top] / tot >= 0.9;
       if (single) for (let k = tossups.length - 1; k >= 0 && tossups[k].T === tIdx; k--) tossups[k].single = true;
-      tourOut.push([T.slug, T.name || tour.meta.name, (T.dateRange && T.dateRange.start || '').slice(0, 10), lvl, logged > 0 ? 1 : 0, buzzKnown > 0 ? 1 : 0, (T.games || []).length, single ? SUBJECTS[top] : '', [...cvTeams], T.inPerson ? 1 : 0]);
+      tourOut.push([T.slug, T.name || tour.meta.name, (T.dateRange && T.dateRange.start || '').slice(0, 10), lvl, logged > 0 ? 1 : 0, buzzKnown > 0 ? 1 : 0, (T.games || []).length, single ? SUBJECTS[top] : '', [...cvTeams], T.inPerson ? 1 : 0, T.practice ? 1 : 0]);
     });
     const mInt = winsWithP.length ? winsWithP.reduce((a, b) => a + b, 0) / winsWithP.length : 1.35;
     for (const t of tossups) if (t.m == null) t.m = mInt;
@@ -540,6 +553,14 @@
       if (++sdone % 20 === 0) say('scrim careers ' + sdone + '/' + accList.length);
     });
     say('scrim careers ' + sdone + '/' + accList.length);
+    // isobowl stopped serving scrim careers in Dec 2026; keep the last totals it served
+    let scrimAsOf = null;
+    const FZ = root.__cvFrozenScrims;
+    if (!cvPlayers.some((p) => scrim[p.idx]) && FZ && FZ.players) {
+      for (const p of cvPlayers) { const a = FZ.players[p.key]; if (a) scrim[p.idx] = { mp: a[0], tuh: a[1], c: a[2], inc: a[3], neg: a[4], pts: a[5], modes: a[6], subj: a[7] }; }
+      scrimAsOf = FZ.asOf;
+      say('isobowl served no scrim careers; using the scrim totals saved on ' + FZ.asOf);
+    }
 
     // calibration: scrim conversion -> tournament reference-room win chance, in logit space.
     // Reduced-major-axis line (matches means and spreads) so scrims sit on the tournament
@@ -657,7 +678,7 @@
       if (cfg.level !== 'MS') for (const c of myChunks) marks.push({ d: c.d, label: c.season + ' season', season: c.season });
       marks.sort((a, b) => a.d - b.d);
       const powerAsOf = (D, onlyT) => {
-        const wfn = (d) => halfW(D - d);
+        const wfn = (d, t) => halfW(D - d) * ((t && t.wf) || 1);
         const useT = (t) => (onlyT != null ? t.T === onlyT : t.d <= D + 0.5);
         const genT = myTos.filter((t) => !t.single && useT(t));
         const ch = onlyT != null ? [] : (cfg.level === 'MS' ? [] : myChunks.filter((c) => c.d <= D + 0.5));
@@ -669,9 +690,9 @@
         const wmB = new Float64Array(NS), wwB = new Float64Array(NS), hwB = new Float64Array(NS), nwB = new Float64Array(NS);
         const subjT = myTos.filter(useT);
         for (const t of subjT) {
-          const w = wf(t.d); hwA += w; if (t.s < NS) hwB[t.s] += w;
+          const w = wf(t.d, t); hwA += w; if (t.s < NS) hwB[t.s] += w;
           if (t.negs.includes(i)) { nwA += w; if (t.s < NS) nwB[t.s] += w; }
-          if (t.win === i) { wmA += w * t.m; wwA += w; if (t.s < NS) { wmB[t.s] += w * t.m; wwB[t.s] += w; } }
+          if (t.win === i && t.cel !== false) { wmA += w * t.m; wwA += w; if (t.s < NS) { wmB[t.s] += w * t.m; wwB[t.s] += w; } }
         }
         for (const c of ch) { const w = wf(c.d); hwA += w * c.n; nwA += w * c.negs; }
         const mA = (wmA + P.mbar * CFG.kCel) / (wwA + CFG.kCel);
@@ -728,7 +749,7 @@
       const sst = Array.from({ length: NS }, () => [0, 0, 0]);
       for (const row of ev) {
         // online (isobowl) totals only; in-person events stay separate on the player page
-        if (row[15] !== cfg.level || tourOut[row[0]][9]) continue;
+        if (row[15] !== cfg.level || tourOut[row[0]][9] || tourOut[row[0]][10]) continue;
         tot[0] += row[3]; tot[1] += row[4]; tot[2] += row[5]; tot[3] += row[6]; tot[4] += row[7]; tot[5] += row[8]; tot[6] += row[9];
         const e = es[row[0]]; if (e.bN) { tot[7] += e.bSum; tot[8] += e.bN; }
         for (let s = 0; s < NS; s++) for (let q = 0; q < 3; q++) sst[s][q] += row[14][s][q];
@@ -773,12 +794,12 @@
         fits: [HS.gen].concat(HS.subj, [MS.gen]).map((f) => [f.iters, Number(f.maxRel.toExponential(1)), rd(f.med, 3)]),
         histGap: rd(outPlayers.reduce((mx, p) => (p.hist.length && p.T != null && p.level === 'HS' ? Math.max(mx, Math.abs(p.hist[p.hist.length - 1][1] - p.T)) : mx), 0), 3)
       },
-      tours: tourOut, unmapped
+      tours: tourOut, unmapped, school: CFG.schoolName, scrimAsOf
     };
     const out = { meta, players: outPlayers };
     const json = JSON.stringify(out);
     st.out = out; st.json = json; st.hash = fnv1a(json); st.len = json.length;
-    say('done: ' + outPlayers.length + ' Collierville players, ' + json.length + ' chars, hash ' + st.hash);
+    say('done: ' + outPlayers.length + ' ' + CFG.schoolName + ' players, ' + json.length + ' chars, hash ' + st.hash);
     return out;
   }
 
