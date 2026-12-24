@@ -132,7 +132,8 @@
   };
   const subjIndex = (raw) => { const k = String(raw || '').toLowerCase(); return k in SUBJ_MAP ? SUBJ_MAP[k] : NS; };
   const toDay = (iso) => { if (!iso) return null; const t = Date.parse(iso); return isNaN(t) ? null : t / DAY; };
-  const dayISO = (d) => new Date(Math.round(d) * DAY).toISOString().slice(0, 10);
+  // dates as seen in US Central time (UTC-6), so an evening game keeps its own date
+  const dayISO = (d) => new Date(Math.floor(d - 0.25) * DAY).toISOString().slice(0, 10);
   const logit = (p) => Math.log(p / (1 - p));
   const sigmoid = (x) => 1 / (1 + Math.exp(-x));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
